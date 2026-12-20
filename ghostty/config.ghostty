@@ -1,0 +1,34 @@
+# Ghostty — the terminal Hyprland opens with Super+Q.
+#
+# Colors come from the Quickshell color theme: services/ColorScheme.qml writes them to
+# colors.ghostty (next to this file, not in git) and sends Ghostty SIGUSR2 to reload,
+# so a theme change recolors open terminals too.
+config-file = ?colors.ghostty
+
+command = /usr/bin/fish
+
+font-family = JetBrains Mono Nerd Font
+font-size = 13
+adjust-cell-height = 8%
+
+window-padding-x = 18
+window-padding-y = 14
+window-padding-balance = true
+window-padding-color = extend
+
+background-opacity = 0.9
+background-blur = true
+
+cursor-style = bar
+cursor-style-blink = false
+# fish draws its own cursor shapes per mode; keep the bar everywhere.
+shell-integration-features = no-cursor
+
+# No GTK title bar or tab bar: Hyprland manages the windows.
+window-decoration = none
+gtk-titlebar = false
+gtk-tabs-location = hidden
+
+confirm-close-surface = false
+mouse-hide-while-typing = true
+copy-on-select = clipboard
