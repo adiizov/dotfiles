@@ -166,7 +166,102 @@ Singleton {
         }
     ]
 
+    // Light themes, for the light appearance. The island stays dark meanwhile: it uses
+    // the dark preset each one names in `dark`.
+    readonly property var lightPresets: [
+        {
+            name: "Catppuccin Latte",
+            dark: "Catppuccin",
+            colors: {
+                island: "#eff1f5",
+                surface: "#e6e9ef",
+                surfaceHover: "#dce0e8",
+                border: "#bcc0cc",
+                track: "#ccd0da",
+                text: "#4c4f69",
+                subtext: "#6c6f85",
+                muted: "#9ca0b0",
+                accent: "#8839ef",
+                accentText: "#eff1f5",
+                critical: "#d20f39"
+            }
+        },
+        {
+            name: "Rosé Pine Dawn",
+            dark: "Rosé Pine",
+            colors: {
+                island: "#faf4ed",
+                surface: "#f2e9e1",
+                surfaceHover: "#dfdad9",
+                border: "#cecacd",
+                track: "#dfdad9",
+                text: "#575279",
+                subtext: "#797593",
+                muted: "#9893a5",
+                accent: "#286983",
+                accentText: "#faf4ed",
+                critical: "#b4637a"
+            }
+        },
+        {
+            name: "Gruvbox Light",
+            dark: "Gruvbox",
+            colors: {
+                island: "#fbf1c7",
+                surface: "#f2e5bc",
+                surfaceHover: "#ebdbb2",
+                border: "#bdae93",
+                track: "#d5c4a1",
+                text: "#3c3836",
+                subtext: "#7c6f64",
+                muted: "#a89984",
+                accent: "#b57614",
+                accentText: "#282828",
+                critical: "#9d0006"
+            }
+        },
+        {
+            name: "Tokyo Night Day",
+            dark: "Tokyo Night",
+            colors: {
+                island: "#e1e2e7",
+                surface: "#d0d5e3",
+                surfaceHover: "#c4c8da",
+                border: "#a8aecb",
+                track: "#c4c8da",
+                text: "#3760bf",
+                subtext: "#6172b0",
+                muted: "#848cb5",
+                accent: "#2e7de9",
+                accentText: "#ffffff",
+                critical: "#f52a65"
+            }
+        },
+        {
+            name: "Everforest Light",
+            dark: "Everforest",
+            colors: {
+                island: "#fdf6e3",
+                surface: "#f4f0d9",
+                surfaceHover: "#e6e2cc",
+                border: "#bdc3af",
+                track: "#e0dcc7",
+                text: "#5c6a72",
+                subtext: "#829181",
+                muted: "#a6b0a0",
+                accent: "#8da101",
+                accentText: "#2d353b",
+                critical: "#f85552"
+            }
+        }
+    ]
+
+    // The fixed themes offered in an appearance ("dark" or "light").
+    function presetsFor(appearance: string): var {
+        return appearance === "light" ? lightPresets : presets;
+    }
+
     function find(name: string): var {
-        return presets.find(preset => preset.name === name) ?? null;
+        return presets.find(preset => preset.name === name) ?? lightPresets.find(preset => preset.name === name) ?? null;
     }
 }
