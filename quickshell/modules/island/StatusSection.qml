@@ -74,7 +74,7 @@ MouseArea {
                 text: Math.round(Audio.volume * 100)
                 color: Audio.muted ? Theme.colors.subtext : Theme.colors.text
                 font.family: Theme.fonts.mono
-                font.pixelSize: 12
+                font.pixelSize: Theme.fonts.px(12)
             }
         }
     }

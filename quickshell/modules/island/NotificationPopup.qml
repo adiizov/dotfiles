@@ -71,7 +71,7 @@ Item {
             text: (root.displayed?.appName || "?").charAt(0).toUpperCase()
             color: Theme.colors.accentText
             font.family: Theme.fonts.sans
-            font.pixelSize: 15
+            font.pixelSize: Theme.fonts.px(15)
             font.weight: Font.DemiBold
         }
 
@@ -102,7 +102,7 @@ Item {
             elide: Text.ElideRight
             color: root.critical ? Theme.colors.critical : Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 11
+            font.pixelSize: Theme.fonts.px(11)
         }
 
         Text {
@@ -111,7 +111,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.colors.text
             font.family: Theme.fonts.sans
-            font.pixelSize: 13
+            font.pixelSize: Theme.fonts.px(13)
             font.weight: Font.Medium
         }
 
@@ -124,7 +124,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
         }
     }
 

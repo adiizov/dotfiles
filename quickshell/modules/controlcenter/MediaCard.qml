@@ -64,7 +64,7 @@ SmoothClippingRectangle {
                 text: Audio.sinkName
                 color: Theme.colors.subtext
                 font.family: Theme.fonts.sans
-                font.pixelSize: 11
+                font.pixelSize: Theme.fonts.px(11)
             }
         }
 
@@ -80,7 +80,7 @@ SmoothClippingRectangle {
                 elide: Text.ElideRight
                 color: Theme.colors.text
                 font.family: Theme.fonts.sans
-                font.pixelSize: 17
+                font.pixelSize: Theme.fonts.px(17)
                 font.weight: Font.Medium
             }
 
@@ -91,7 +91,7 @@ SmoothClippingRectangle {
                 elide: Text.ElideRight
                 color: Theme.colors.subtext
                 font.family: Theme.fonts.sans
-                font.pixelSize: 12
+                font.pixelSize: Theme.fonts.px(12)
             }
         }
 

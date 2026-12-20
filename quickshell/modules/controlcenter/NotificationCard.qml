@@ -58,7 +58,7 @@ SmoothRectangle {
             text: (root.notification.appName || "?").charAt(0).toUpperCase()
             color: Theme.colors.accentText
             font.family: Theme.fonts.sans
-            font.pixelSize: 13
+            font.pixelSize: Theme.fonts.px(13)
             font.weight: Font.DemiBold
         }
 
@@ -89,7 +89,7 @@ SmoothRectangle {
             elide: Text.ElideRight
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 11
+            font.pixelSize: Theme.fonts.px(11)
         }
 
         Text {
@@ -98,7 +98,7 @@ SmoothRectangle {
             elide: Text.ElideRight
             color: Theme.colors.text
             font.family: Theme.fonts.sans
-            font.pixelSize: 13
+            font.pixelSize: Theme.fonts.px(13)
             font.weight: Font.Medium
         }
 
@@ -112,7 +112,7 @@ SmoothRectangle {
             elide: Text.ElideRight
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
         }
     }
 

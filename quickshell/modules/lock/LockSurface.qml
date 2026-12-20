@@ -4,7 +4,7 @@ import qs.config
 import qs.services
 
 // What one monitor shows while the session is locked:
-// the date and a large clock up top, the password field near the bottom.
+// a large clock, the date and the password field, together in the middle.
 WlSessionLockSurface {
     id: root
 
@@ -20,20 +20,23 @@ WlSessionLockSurface {
         anchors.fill: parent
         opacity: Lock.contentOpacity
 
-        ClockFace {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: parent.height * 0.14
-        }
+        // The clock, the date and the password field in one cluster, a little above center.
+        Column {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -parent.height * 0.03
+            spacing: 36
 
-        PasswordPill {
-            id: password
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: parent.height * 0.16
-            busy: Lock.checking
-            errorText: Lock.message
-            onSubmitted: text => Lock.tryUnlock(text)
+            ClockFace {
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            PasswordPill {
+                id: password
+                anchors.horizontalCenter: parent.horizontalCenter
+                busy: Lock.checking
+                errorText: Lock.message
+                onSubmitted: text => Lock.tryUnlock(text)
+            }
         }
     }
 

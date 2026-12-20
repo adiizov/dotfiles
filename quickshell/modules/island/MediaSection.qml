@@ -62,7 +62,7 @@ Item {
                 elide: Text.ElideRight
                 color: Theme.colors.text
                 font.family: Theme.fonts.sans
-                font.pixelSize: 13
+                font.pixelSize: Theme.fonts.px(13)
                 font.weight: Font.Medium
             }
         }
@@ -74,7 +74,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 11
+            font.pixelSize: Theme.fonts.px(11)
         }
     }
 

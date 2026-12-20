@@ -31,7 +31,7 @@ Row {
         text: Time.timeText
         color: Theme.colors.text
         font.family: Theme.fonts.mono
-        font.pixelSize: 15
+        font.pixelSize: Theme.fonts.px(15)
         font.weight: Font.Medium
     }
 }

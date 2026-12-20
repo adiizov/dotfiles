@@ -4,8 +4,8 @@ import qs.components
 import qs.services
 
 // One wallpaper in the picker: its picture cut to a rounded tile, with a small play
-// badge on videos. The current wallpaper is ringed in the accent color; the keyboard
-// selection and the pointer lift the tile slightly.
+// badge on videos. The current wallpaper is outlined in the accent color, the keyboard
+// selection more faintly; the outline is drawn inside the tile, so it never spills out.
 MouseArea {
     id: root
 
@@ -30,13 +30,6 @@ MouseArea {
 
     Item {
         anchors.fill: parent
-        scale: root.pressed ? 0.96 : root.selected || root.containsMouse ? 1.04 : 1
-
-        Behavior on scale {
-            MotionAnimation {
-                duration: Theme.motion.fast
-            }
-        }
 
         SmoothClippingRectangle {
             anchors.fill: parent
@@ -76,19 +69,18 @@ MouseArea {
                     anchors.horizontalCenterOffset: 1
                     text: "▶"
                     color: Theme.colors.text
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fonts.px(10)
                 }
             }
         }
 
-        // Ring around the current wallpaper (or a fainter one around the selection).
+        // Outline of the current wallpaper (or a fainter one on the selection), inside the edge.
         SmoothRectangle {
             anchors.fill: parent
-            anchors.margins: -3
-            radius: Theme.picker.tileRadius + 3
+            radius: Theme.picker.tileRadius
             color: "transparent"
             borderWidth: 2
-            borderColor: root.current ? Theme.colors.accent : Theme.colors.border
+            borderColor: root.current ? Theme.colors.accent : Qt.alpha(Theme.colors.text, 0.5)
             opacity: root.current || root.selected ? 1 : 0
 
             Behavior on opacity {

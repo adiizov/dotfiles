@@ -68,7 +68,7 @@ MouseArea {
                 text: root.entry.name.charAt(0).toUpperCase()
                 color: Theme.colors.accentText
                 font.family: Theme.fonts.sans
-                font.pixelSize: 14
+                font.pixelSize: Theme.fonts.px(14)
                 font.weight: Font.DemiBold
             }
         }
@@ -98,7 +98,7 @@ MouseArea {
             elide: Text.ElideRight
             color: Theme.colors.text
             font.family: Theme.fonts.sans
-            font.pixelSize: 14
+            font.pixelSize: Theme.fonts.px(14)
             font.weight: Font.Medium
         }
 
@@ -109,7 +109,7 @@ MouseArea {
             elide: Text.ElideRight
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 11
+            font.pixelSize: Theme.fonts.px(11)
         }
     }
 }

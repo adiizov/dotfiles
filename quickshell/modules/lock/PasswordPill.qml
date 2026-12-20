@@ -1,9 +1,8 @@
 import QtQuick
 import qs.config
 import qs.components
-import qs.components.icons
 
-// A pill-shaped password field with a lock icon, plus a line for errors under it.
+// A wide, softly rounded password field, plus a line for errors under it.
 // It reports the typed password through `submitted` and clears itself;
 // call `shake()` when the password turns out to be wrong.
 Column {
@@ -27,29 +26,19 @@ Column {
     SmoothRectangle {
         id: field
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 300
+        width: 350
         height: 46
-        radius: height / 2
+        radius: 12
         color: Theme.colors.surface
         borderWidth: 1
         borderColor: root.errorText !== "" ? Theme.colors.critical : Theme.colors.border
 
-        LockIcon {
-            id: lockIcon
-            anchors.left: parent.left
-            anchors.leftMargin: 18
-            anchors.verticalCenter: parent.verticalCenter
-            width: 12
-            height: 14
-            color: Theme.colors.accent
-        }
-
         TextInput {
             id: input
-            anchors.left: lockIcon.right
-            anchors.leftMargin: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             anchors.right: parent.right
-            anchors.rightMargin: 18
+            anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             focus: true
             echoMode: TextInput.Password
@@ -57,7 +46,7 @@ Column {
             enabled: !root.busy
             color: Theme.colors.text
             font.family: Theme.fonts.sans
-            font.pixelSize: 15
+            font.pixelSize: Theme.fonts.px(15)
             clip: true
 
             onAccepted: {
@@ -84,7 +73,7 @@ Column {
         opacity: text !== "" ? 1 : 0
         color: Theme.colors.critical
         font.family: Theme.fonts.sans
-        font.pixelSize: 13
+        font.pixelSize: Theme.fonts.px(13)
 
         Behavior on opacity {
             MotionAnimation {

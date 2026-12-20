@@ -3,12 +3,25 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The ready-made color themes. Each one fills every color role in Theme.colors.
-// The first is the default. Adding a theme is adding one more entry here.
+// The color themes on offer (see services/ColorScheme.qml).
+//
+// `wallpaperVariants` are styles matugen can build from the current wallpaper;
+// `presets` are fixed themes, the island's own first, then well-known editor and
+// terminal themes, each in its dark flavor. Every preset fills every color role in
+// Theme.colors; adding a theme is adding one more entry.
 Singleton {
+    // id is matugen's scheme type (without the "scheme-" prefix).
+    readonly property var wallpaperVariants: [
+        { id: "tonal-spot", name: "Auto" },
+        { id: "vibrant", name: "Vibrant" },
+        { id: "expressive", name: "Expressive" },
+        { id: "fidelity", name: "Faithful" },
+        { id: "neutral", name: "Muted" }
+    ]
+
     readonly property var presets: [
         {
-            name: "Teal",
+            name: "Island",
             colors: {
                 island: "#040e0e",
                 surface: "#0d1c1a",
@@ -24,83 +37,131 @@ Singleton {
             }
         },
         {
-            name: "Rose",
+            name: "Catppuccin",
             colors: {
-                island: "#110709",
-                surface: "#1f1114",
-                surfaceHover: "#2a171b",
-                border: "#4d2d34",
-                track: "#2c2023",
-                text: "#f2e6e8",
-                subtext: "#a3908f",
-                muted: "#45353a",
-                accent: "#f07a93",
-                accentText: "#2e0a12",
-                critical: "#e5534b"
+                island: "#11111b",
+                surface: "#1e1e2e",
+                surfaceHover: "#313244",
+                border: "#45475a",
+                track: "#313244",
+                text: "#cdd6f4",
+                subtext: "#a6adc8",
+                muted: "#45475a",
+                accent: "#cba6f7",
+                accentText: "#11111b",
+                critical: "#f38ba8"
             }
         },
         {
-            name: "Amber",
+            name: "Tokyo Night",
             colors: {
-                island: "#100b04",
-                surface: "#1e170c",
-                surfaceHover: "#291f11",
-                border: "#4c3c22",
-                track: "#2b241a",
-                text: "#f1e9dc",
-                subtext: "#a39883",
-                muted: "#463c2c",
-                accent: "#f0b54a",
-                accentText: "#2d1d02",
-                critical: "#e5534b"
+                island: "#16161e",
+                surface: "#1a1b26",
+                surfaceHover: "#24283b",
+                border: "#414868",
+                track: "#24283b",
+                text: "#c0caf5",
+                subtext: "#a9b1d6",
+                muted: "#3b4261",
+                accent: "#7aa2f7",
+                accentText: "#16161e",
+                critical: "#f7768e"
             }
         },
         {
-            name: "Violet",
+            name: "Gruvbox",
             colors: {
-                island: "#0b0812",
-                surface: "#171222",
-                surfaceHover: "#20192f",
-                border: "#3c3155",
-                track: "#24202e",
-                text: "#ebe7f3",
-                subtext: "#9790a5",
-                muted: "#3a3448",
-                accent: "#a98bf5",
-                accentText: "#1a0d3a",
-                critical: "#e5534b"
+                island: "#1d2021",
+                surface: "#282828",
+                surfaceHover: "#3c3836",
+                border: "#504945",
+                track: "#3c3836",
+                text: "#ebdbb2",
+                subtext: "#a89984",
+                muted: "#504945",
+                accent: "#fabd2f",
+                accentText: "#1d2021",
+                critical: "#fb4934"
             }
         },
         {
-            name: "Ocean",
+            name: "Nord",
             colors: {
-                island: "#050b13",
-                surface: "#0d1724",
-                surfaceHover: "#132032",
-                border: "#28405c",
-                track: "#1c2531",
-                text: "#e6edf3",
-                subtext: "#8b98a8",
-                muted: "#313e4d",
-                accent: "#5aa9f0",
-                accentText: "#03203b",
-                critical: "#e5534b"
+                island: "#242933",
+                surface: "#2e3440",
+                surfaceHover: "#3b4252",
+                border: "#4c566a",
+                track: "#3b4252",
+                text: "#eceff4",
+                subtext: "#aeb7c6",
+                muted: "#434c5e",
+                accent: "#88c0d0",
+                accentText: "#242933",
+                critical: "#bf616a"
             }
         },
         {
-            name: "Graphite",
+            name: "Rosé Pine",
             colors: {
-                island: "#0a0a0a",
-                surface: "#171717",
-                surfaceHover: "#212121",
-                border: "#3a3a3a",
-                track: "#262626",
-                text: "#ededed",
-                subtext: "#9a9a9a",
-                muted: "#3d3d3d",
-                accent: "#d9d9d9",
-                accentText: "#141414",
-                critical: "#e5534b"
+                island: "#191724",
+                surface: "#1f1d2e",
+                surfaceHover: "#26233a",
+                border: "#403d52",
+                track: "#26233a",
+                text: "#e0def4",
+                subtext: "#908caa",
+                muted: "#403d52",
+                accent: "#ebbcba",
+                accentText: "#191724",
+                critical: "#eb6f92"
+            }
+        },
+        {
+            name: "Dracula",
+            colors: {
+                island: "#191a21",
+                surface: "#282a36",
+                surfaceHover: "#343746",
+                border: "#44475a",
+                track: "#343746",
+                text: "#f8f8f2",
+                subtext: "#b6b9cf",
+                muted: "#44475a",
+                accent: "#bd93f9",
+                accentText: "#191a21",
+                critical: "#ff5555"
+            }
+        },
+        {
+            name: "Everforest",
+            colors: {
+                island: "#232a2e",
+                surface: "#2d353b",
+                surfaceHover: "#343f44",
+                border: "#475258",
+                track: "#3d484d",
+                text: "#d3c6aa",
+                subtext: "#9da9a0",
+                muted: "#475258",
+                accent: "#a7c080",
+                accentText: "#232a2e",
+                critical: "#e67e80"
+            }
+        },
+        {
+            name: "Kanagawa",
+            colors: {
+                island: "#16161d",
+                surface: "#1f1f28",
+                surfaceHover: "#2a2a37",
+                border: "#363646",
+                track: "#2a2a37",
+                text: "#dcd7ba",
+                subtext: "#a6a69c",
+                muted: "#54546d",
+                accent: "#7e9cd8",
+                accentText: "#16161d",
+                critical: "#e46876"
             }
         }
     ]

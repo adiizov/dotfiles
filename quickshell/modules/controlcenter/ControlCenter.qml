@@ -51,7 +51,7 @@ Item {
                 text: "Control Center"
                 color: Theme.colors.text
                 font.family: Theme.fonts.sans
-                font.pixelSize: 17
+                font.pixelSize: Theme.fonts.px(17)
                 font.weight: Font.Medium
             }
         }

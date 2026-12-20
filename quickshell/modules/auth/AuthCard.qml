@@ -88,7 +88,7 @@ Item {
                     text: "Authentication Required"
                     color: Theme.colors.text
                     font.family: Theme.fonts.sans
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fonts.px(16)
                     font.weight: Font.Medium
                 }
             }
@@ -102,7 +102,7 @@ Item {
                 elide: Text.ElideRight
                 color: Theme.colors.text
                 font.family: Theme.fonts.sans
-                font.pixelSize: 13
+                font.pixelSize: Theme.fonts.px(13)
             }
 
             // The action being authorized, as polkit names it.
@@ -112,7 +112,7 @@ Item {
                 elide: Text.ElideMiddle
                 color: Theme.colors.subtext
                 font.family: Theme.fonts.sans
-                font.pixelSize: 11
+                font.pixelSize: Theme.fonts.px(11)
             }
         }
 
@@ -137,7 +137,7 @@ Item {
                 selectionColor: Theme.colors.accent
                 selectedTextColor: Theme.colors.accentText
                 font.family: Theme.fonts.sans
-                font.pixelSize: 13
+                font.pixelSize: Theme.fonts.px(13)
                 clip: true
 
                 Keys.onReturnPressed: root.authenticate()
@@ -163,7 +163,7 @@ Item {
             wrapMode: Text.Wrap
             color: root.flow?.supplementaryIsError ? Theme.colors.critical : Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
         }
 
         Row {

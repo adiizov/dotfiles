@@ -6,7 +6,8 @@ import qs.services
 
 // Wallpaper picker: a grid of everything in ~/Pictures/Wallpapers, images and videos.
 // Arrows move, Enter or a click applies (the picker stays open to try others),
-// Escape closes. The row on the right picks where the colors come from.
+// Escape closes.
+// Colors are picked separately, in the theme panel (Super+T).
 Item {
     id: root
 
@@ -49,29 +50,15 @@ Item {
         sortField: FolderListModel.Name
     }
 
-    Item {
+    // The current theme sits on the right, since it often follows the wallpaper.
+    PanelHeader {
         id: header
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Theme.picker.padding
-        height: Theme.picker.headerHeight
-
-        Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 4
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Wallpapers"
-            color: Theme.colors.text
-            font.family: Theme.fonts.sans
-            font.pixelSize: 16
-            font.weight: Font.Medium
-        }
-
-        ColorModeRow {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-        }
+        title: "Wallpaper"
+        note: ColorScheme.modeName.toLowerCase()
     }
 
     // The grid's cells include the gap after each tile, so it reaches into the right
@@ -102,11 +89,8 @@ Item {
             height: root.cellHeight
 
             WallpaperTile {
-                // Inset so the scaled-up selection and its ring aren't clipped.
-                x: 3
-                y: 3
-                width: Theme.picker.tileWidth - 6
-                height: Theme.picker.tileHeight - 6
+                width: Theme.picker.tileWidth
+                height: Theme.picker.tileHeight
                 path: cell.filePath
                 selected: cell.index === grid.currentIndex && grid.activeFocus
                 onClicked: {
@@ -127,6 +111,6 @@ Item {
         text: "Put images or videos in ~/Pictures/Wallpapers"
         color: Theme.colors.subtext
         font.family: Theme.fonts.sans
-        font.pixelSize: 13
+        font.pixelSize: Theme.fonts.px(13)
     }
 }

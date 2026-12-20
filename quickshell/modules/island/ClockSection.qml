@@ -11,7 +11,7 @@ Column {
         text: Time.timeText
         color: Theme.colors.text
         font.family: Theme.fonts.mono
-        font.pixelSize: 28
+        font.pixelSize: Theme.fonts.px(28)
         font.weight: Font.Medium
     }
 
@@ -20,6 +20,6 @@ Column {
         text: Time.dateText
         color: Theme.colors.subtext
         font.family: Theme.fonts.sans
-        font.pixelSize: 11
+        font.pixelSize: Theme.fonts.px(11)
     }
 }

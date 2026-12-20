@@ -64,7 +64,7 @@ MouseArea {
             text: root.label
             color: root.foreground
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
             font.weight: Font.Medium
         }
     }

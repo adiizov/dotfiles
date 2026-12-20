@@ -7,12 +7,16 @@ import qs.modules.controlcenter
 import qs.modules.launcher
 import qs.modules.auth
 import qs.modules.power
+import qs.modules.settings
+import qs.modules.theme
 import qs.modules.wallpaper
 
-// The island: one surface that morphs between nine modes.
+// The island: one surface that morphs between eleven modes.
 //
 // - "power":        lock, suspend, log out, reboot, power off. Opened with Super+Escape.
-// - "wallpaper":    the wallpaper and color picker. Opened with Super+W.
+// - "wallpaper":    the wallpaper picker. Opened with Super+W.
+// - "theme":        the color theme panel. Opened with Super+T.
+// - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma.
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
 // - "collapsed":    the compact clock pill.
@@ -31,6 +35,10 @@ Item {
     property string screenName
 
     property bool pinned: false
+    // Set when a panel closes with the pointer still over the island, so the island goes
+    // straight back to the pill instead of opening the expanded view; cleared once the
+    // pointer leaves, so the next hover opens it as usual.
+    property bool hoverSuppressed: false
     property bool controlCenterOpen: false
     property string osdKind: "volume" // which level the "osd" mode shows
     property Notification popupNotification // the notification being popped up, if any
@@ -42,12 +50,12 @@ Item {
         if (Polkit.active)
             return "auth";
         if (panel !== "")
-            return panel; // "launcher", "power" or "wallpaper"
+            return panel; // "launcher", "power", "wallpaper", "theme" or "settings"
         if (controlCenterOpen)
             return "control";
         if (popupNotification)
             return "notification";
-        if (pinned || hover.hovered || collapseDelay.running)
+        if (pinned || (hover.hovered && !hoverSuppressed) || collapseDelay.running)
             return "expanded";
         if (osdTimer.running)
             return "osd";
@@ -70,6 +78,10 @@ Item {
             return powerMenu.implicitWidth;
         case "wallpaper":
             return Theme.picker.width;
+        case "theme":
+            return Theme.themes.width;
+        case "settings":
+            return Theme.settings.width;
         default:
             return Theme.island.expandedWidth;
         }
@@ -92,6 +104,10 @@ Item {
             return powerMenu.implicitHeight;
         case "wallpaper":
             return wallpaperPicker.implicitHeight;
+        case "theme":
+            return themePicker.implicitHeight;
+        case "settings":
+            return settingsPanel.implicitHeight;
         default:
             return controlCenter.implicitHeight;
         }
@@ -110,6 +126,10 @@ Item {
             return Theme.power.radius;
         case "wallpaper":
             return Theme.picker.radius;
+        case "theme":
+            return Theme.themes.radius;
+        case "settings":
+            return Theme.settings.radius;
         default:
             return Math.min(height / 2, Theme.island.expandedRadius);
         }
@@ -128,8 +148,12 @@ Item {
     HoverHandler {
         id: hover
         onHoveredChanged: {
-            if (!hovered)
-                collapseDelay.restart();
+            if (!hovered) {
+                if (root.hoverSuppressed)
+                    root.hoverSuppressed = false;
+                else
+                    collapseDelay.restart();
+            }
 
             // Hold a pop-up still while the pointer is on it.
             if (root.popupNotification) {
@@ -295,10 +319,34 @@ Item {
         onCloseRequested: Panels.close()
     }
 
-    // A panel replaces the control center rather than stacking over it.
+    ThemePicker {
+        id: themePicker
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.themes.width
+        shown: root.mode === "theme"
+        onCloseRequested: Panels.close()
+    }
+
+    SettingsPanel {
+        id: settingsPanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.settings.width
+        shown: root.mode === "settings"
+        onCloseRequested: Panels.close()
+    }
+
+    // A panel replaces the control center rather than stacking over it. Closing one
+    // goes straight back to the pill, never through the expanded view.
     onPanelChanged: {
-        if (panel !== "")
+        if (panel !== "") {
             controlCenterOpen = false;
+            return;
+        }
+        pinned = false;
+        collapseDelay.stop();
+        hoverSuppressed = hover.hovered;
     }
 
     ControlCenter {

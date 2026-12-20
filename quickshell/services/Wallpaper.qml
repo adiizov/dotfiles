@@ -13,8 +13,7 @@ import Quickshell.Io
 // Everything that needs a picture of the wallpaper (the background while a video
 // starts, thumbnails, the lock screen, automatic colors) uses `stillPath`: the image
 // itself, or for a video one frame taken out of it with ffmpeg and cached.
-//
-// The choice is saved together with the color mode (services/ColorScheme.qml).
+
 Singleton {
     id: root
 
@@ -29,9 +28,6 @@ Singleton {
     readonly property string stillPath: isVideo ? (framePaths[path] ?? "") : path
     // True once mpvpaper is showing the current video.
     property bool videoPlaying: false
-
-    // Saved alongside the wallpaper; ColorScheme reads and writes it.
-    property alias colorMode: state.colorMode
 
     // Paths of video frames that exist in the cache, by video path.
     property var framePaths: ({})
@@ -164,17 +160,13 @@ Singleton {
         onExited: code => root.mpvpaperInstalled = code === 0
     }
 
-    // `qs ipc call wallpaper set /path/to/file` sets a wallpaper from a script,
-    // `qs ipc call wallpaper colors auto` (or a theme name) picks the colors;
+    // `qs ipc call wallpaper set /path/to/file` sets a wallpaper from a script;
     // toggle/open/close show the picker in the island (Super+W).
     IpcHandler {
         target: "wallpaper"
 
         function set(path: string): void {
             root.set(path);
-        }
-        function colors(mode: string): void {
-            ColorScheme.setMode(mode);
         }
         function toggle(): void {
             Panels.toggle("wallpaper");
@@ -196,7 +188,6 @@ Singleton {
         JsonAdapter {
             id: state
             property string path: ""
-            property string colorMode: ""
         }
     }
 }

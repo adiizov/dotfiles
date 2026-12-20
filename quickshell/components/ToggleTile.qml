@@ -70,7 +70,7 @@ MouseArea {
             elide: Text.ElideRight
             color: root.foreground
             font.family: Theme.fonts.sans
-            font.pixelSize: 14
+            font.pixelSize: Theme.fonts.px(14)
             font.weight: Font.Medium
         }
 
@@ -82,7 +82,7 @@ MouseArea {
             color: root.foreground
             opacity: 0.75
             font.family: Theme.fonts.sans
-            font.pixelSize: 11
+            font.pixelSize: Theme.fonts.px(11)
         }
     }
 }

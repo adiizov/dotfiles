@@ -100,7 +100,7 @@ Item {
                     text: user.text.charAt(0).toUpperCase()
                     color: Theme.colors.accentText
                     font.family: Theme.fonts.sans
-                    font.pixelSize: 26
+                    font.pixelSize: Theme.fonts.px(26)
                     font.weight: Font.DemiBold
                 }
             }
@@ -114,7 +114,7 @@ Item {
                 enabled: !root.busy
                 color: Theme.colors.text
                 font.family: Theme.fonts.sans
-                font.pixelSize: 17
+                font.pixelSize: Theme.fonts.px(17)
                 font.weight: Font.Medium
                 KeyNavigation.tab: password
                 onAccepted: password.focusInput()

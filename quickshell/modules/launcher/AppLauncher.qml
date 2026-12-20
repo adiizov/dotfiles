@@ -104,7 +104,7 @@ Item {
             selectionColor: Theme.colors.accent
             selectedTextColor: Theme.colors.accentText
             font.family: Theme.fonts.sans
-            font.pixelSize: 17
+            font.pixelSize: Theme.fonts.px(17)
             clip: true
 
             onTextChanged: {

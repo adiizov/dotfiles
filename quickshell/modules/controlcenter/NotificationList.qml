@@ -22,7 +22,7 @@ Item {
             text: "Notifications"
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
         }
 
         Text {
@@ -32,7 +32,7 @@ Item {
             text: "Clear all"
             color: Theme.colors.accent
             font.family: Theme.fonts.sans
-            font.pixelSize: 12
+            font.pixelSize: Theme.fonts.px(12)
 
             MouseArea {
                 anchors.fill: parent
@@ -72,6 +72,6 @@ Item {
         text: "You're all caught up"
         color: Theme.colors.muted
         font.family: Theme.fonts.sans
-        font.pixelSize: 12
+        font.pixelSize: Theme.fonts.px(12)
     }
 }

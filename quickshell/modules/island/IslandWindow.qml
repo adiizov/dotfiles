@@ -30,7 +30,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell:island"
     WlrLayershell.layer: WlrLayer.Top
     // The modes driven from the keyboard.
-    readonly property bool wantsKeyboard: ["launcher", "power", "wallpaper", "auth"].includes(island.mode)
+    readonly property bool wantsKeyboard: ["launcher", "power", "wallpaper", "theme", "settings", "auth"].includes(island.mode)
 
     // Take the keyboard only while there's something to type into.
     WlrLayershell.keyboardFocus: wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -42,7 +42,11 @@ PanelWindow {
     HyprlandFocusGrab {
         id: grab
         windows: [root]
+        // Dropping the grab ourselves on a mode change isn't a click outside.
+        property bool resetting: false
         onCleared: {
+            if (resetting)
+                return;
             if (island.mode === "auth")
                 Polkit.cancel();
             else
@@ -59,7 +63,9 @@ PanelWindow {
     Connections {
         target: island
         function onModeChanged() {
+            grab.resetting = true;
             grab.active = false;
+            grab.resetting = false;
             if (root.wantsKeyboard)
                 grabDelay.restart();
         }

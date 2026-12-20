@@ -41,6 +41,14 @@ Singleton {
     readonly property QtObject fonts: QtObject {
         readonly property string sans: "Adwaita Sans"
         readonly property string mono: "JetBrainsMono Nerd Font"
+
+        // Every size in the shell is written for the default font size (15 px); this scales
+        // it to the one chosen in the settings panel. Very large type (the lock clock) stays put.
+        readonly property real scale: Settings.fontSize / Settings.defaultFontSize
+
+        function px(size: real): int {
+            return Math.round(size * scale);
+        }
     }
 
     readonly property QtObject shape: QtObject {
@@ -52,7 +60,7 @@ Singleton {
         readonly property int topMargin: 8
         readonly property int padding: 14
 
-        readonly property int collapsedHeight: 34
+        readonly property int collapsedHeight: Settings.barHeight // set in the settings panel
         readonly property int collapsedWidth: 104
         readonly property int collapsedPlayingWidth: 136
 
@@ -103,17 +111,52 @@ Singleton {
         readonly property int tileRadius: 18
     }
 
-    readonly property QtObject picker: QtObject {
-        readonly property int columns: 4
-        readonly property int maxRows: 3 // past this the grid scrolls
-        readonly property int tileWidth: 150
-        readonly property int tileHeight: 84 // 16:9, like the screen
-        readonly property int tileRadius: 12
+    // The settings, theme and wallpaper panels share one look: as wide as the expanded
+    // island, a title row, and a three-column grid that scrolls past `maxRows`.
+    readonly property QtObject panel: QtObject {
+        readonly property int width: island.expandedWidth
+        readonly property int padding: 16
         readonly property int spacing: 10
-        readonly property int padding: 12
-        readonly property int headerHeight: 32
+        readonly property int headerHeight: 30
         readonly property int radius: 28
-        readonly property int width: 2 * padding + columns * tileWidth + (columns - 1) * spacing
+        readonly property int columns: 3
+        readonly property int cellWidth: Math.floor((width - 2 * padding - (columns - 1) * spacing) / columns)
+    }
+
+    readonly property QtObject picker: QtObject {
+        readonly property int columns: panel.columns
+        readonly property int maxRows: 3 // past this the grid scrolls
+        readonly property int tileWidth: panel.cellWidth
+        readonly property int tileHeight: Math.round(tileWidth * 9 / 16) // like the screen
+        readonly property int tileRadius: 12
+        readonly property int spacing: panel.spacing
+        readonly property int padding: panel.padding
+        readonly property int headerHeight: panel.headerHeight
+        readonly property int radius: panel.radius
+        readonly property int width: panel.width
+    }
+
+    readonly property QtObject themes: QtObject {
+        readonly property int columns: panel.columns
+        // Enough to show every theme without scrolling, so the wallpaper styles at the top
+        // (Auto first) are never hidden; past this the grid scrolls.
+        readonly property real visibleRows: 5
+        readonly property int cardWidth: panel.cellWidth
+        readonly property int cardHeight: 84
+        readonly property int cardRadius: 14
+        readonly property int spacing: panel.spacing
+        readonly property int padding: panel.padding
+        readonly property int headerHeight: panel.headerHeight
+        readonly property int radius: panel.radius
+        readonly property int width: panel.width
+    }
+
+    readonly property QtObject settings: QtObject {
+        readonly property int width: panel.width
+        readonly property int padding: panel.padding
+        readonly property int radius: panel.radius
+        readonly property int sliderRowHeight: 74 // label + value above the slider
+        readonly property int linkRowHeight: 40
     }
 
     readonly property QtObject auth: QtObject {
