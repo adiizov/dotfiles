@@ -1,0 +1,313 @@
+import QtQuick
+import Quickshell.Services.Notifications
+import qs.config
+import qs.services
+import qs.components
+import qs.modules.controlcenter
+import qs.modules.launcher
+import qs.modules.auth
+import qs.modules.power
+import qs.modules.wallpaper
+
+// The island: one surface that morphs between nine modes.
+//
+// - "power":        lock, suspend, log out, reboot, power off. Opened with Super+Escape.
+// - "wallpaper":    the wallpaper and color picker. Opened with Super+W.
+// - "auth":         a password prompt when the system asks for elevated rights.
+// - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
+// - "collapsed":    the compact clock pill.
+// - "osd":          a volume or brightness bar, shown briefly after the level changes.
+// - "notification": a new notification. Hovering pauses its countdown. Silenced in Peace mode.
+// - "expanded":  media, clock and status. Hover opens it; leaving closes it after a
+//                short grace period. Clicking empty space pins it open; clicking again unpins.
+// - "control":   the control center. Opened from the status pill, closed with its back arrow.
+//
+// Buttons are MouseAreas stacked above the background, so they take their own clicks
+// and never toggle the pin.
+Item {
+    id: root
+
+    // Name of the monitor this island is on; the launcher opens only on the focused one.
+    property string screenName
+
+    property bool pinned: false
+    property bool controlCenterOpen: false
+    property string osdKind: "volume" // which level the "osd" mode shows
+    property Notification popupNotification // the notification being popped up, if any
+
+    // The panel (launcher or power menu) open on this monitor, or "".
+    readonly property string panel: Panels.screenName === "" || Panels.screenName === screenName ? Panels.current : ""
+
+    readonly property string mode: {
+        if (Polkit.active)
+            return "auth";
+        if (panel !== "")
+            return panel; // "launcher", "power" or "wallpaper"
+        if (controlCenterOpen)
+            return "control";
+        if (popupNotification)
+            return "notification";
+        if (pinned || hover.hovered || collapseDelay.running)
+            return "expanded";
+        if (osdTimer.running)
+            return "osd";
+        return "collapsed";
+    }
+
+    implicitWidth: {
+        switch (mode) {
+        case "collapsed":
+            return Media.isPlaying ? Theme.island.collapsedPlayingWidth : Theme.island.collapsedWidth;
+        case "osd":
+            return Theme.island.osdWidth;
+        case "notification":
+            return Theme.island.popupWidth;
+        case "launcher":
+            return Theme.launcher.width;
+        case "auth":
+            return Theme.auth.width;
+        case "power":
+            return powerMenu.implicitWidth;
+        case "wallpaper":
+            return Theme.picker.width;
+        default:
+            return Theme.island.expandedWidth;
+        }
+    }
+    implicitHeight: {
+        switch (mode) {
+        case "collapsed":
+            return Theme.island.collapsedHeight;
+        case "osd":
+            return Theme.island.osdHeight;
+        case "expanded":
+            return Theme.island.expandedHeight;
+        case "notification":
+            return popup.implicitHeight;
+        case "launcher":
+            return launcher.implicitHeight;
+        case "auth":
+            return authCard.implicitHeight;
+        case "power":
+            return powerMenu.implicitHeight;
+        case "wallpaper":
+            return wallpaperPicker.implicitHeight;
+        default:
+            return controlCenter.implicitHeight;
+        }
+    }
+
+    // Fully round while it's a pill, softer corners as it grows.
+    readonly property real radius: {
+        switch (mode) {
+        case "control":
+            return Theme.controlCenter.radius;
+        case "launcher":
+            return Theme.launcher.radius;
+        case "auth":
+            return Theme.auth.radius;
+        case "power":
+            return Theme.power.radius;
+        case "wallpaper":
+            return Theme.picker.radius;
+        default:
+            return Math.min(height / 2, Theme.island.expandedRadius);
+        }
+    }
+
+    clip: true
+
+    Behavior on implicitWidth {
+        MotionAnimation {}
+    }
+
+    Behavior on implicitHeight {
+        MotionAnimation {}
+    }
+
+    HoverHandler {
+        id: hover
+        onHoveredChanged: {
+            if (!hovered)
+                collapseDelay.restart();
+
+            // Hold a pop-up still while the pointer is on it.
+            if (root.popupNotification) {
+                if (hovered)
+                    popupTimer.stop();
+                else
+                    popupTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: collapseDelay
+        interval: Theme.island.collapseDelay
+    }
+
+    function showOsd(kind: string) {
+        if (!osdArmed.running && !osdSuppressed.running) {
+            osdKind = kind;
+            osdTimer.restart();
+        }
+    }
+
+    Timer {
+        id: popupTimer
+        onTriggered: root.popupNotification = null
+    }
+
+    Connections {
+        target: Notifications
+
+        function onReceived(notification) {
+            if (Notifications.peace || root.controlCenterOpen)
+                return;
+            const critical = notification.urgency === NotificationUrgency.Critical;
+            popupTimer.interval = critical ? Theme.island.popupCriticalTimeout : Theme.island.popupTimeout;
+            root.popupNotification = notification;
+            popupTimer.restart();
+        }
+    }
+
+    Timer {
+        id: osdTimer
+        interval: Theme.island.osdTimeout
+    }
+
+    // Levels arrive on startup and when the output device switches; those aren't
+    // the user's changes, so the indicator stays quiet for a moment after either.
+    Timer {
+        id: osdArmed
+        interval: 1000
+        running: true
+    }
+
+    Timer {
+        id: osdSuppressed
+        interval: 500
+    }
+
+    Connections {
+        target: Audio
+
+        function onSinkChanged() {
+            osdSuppressed.restart();
+        }
+        function onVolumeChanged() {
+            root.showOsd("volume");
+        }
+        function onMutedChanged() {
+            root.showOsd("volume");
+        }
+    }
+
+    Connections {
+        target: Brightness
+
+        // The first reading comes in before `available` turns true, so it doesn't count.
+        function onValueChanged() {
+            if (Brightness.available)
+                root.showOsd("brightness");
+        }
+    }
+
+    SmoothRectangle {
+        anchors.fill: parent
+        radius: root.radius
+        color: Theme.colors.island
+        borderWidth: root.mode === "notification" && popup.critical ? 1 : 0
+        borderColor: Theme.colors.critical
+    }
+
+    // Catches clicks on empty space to pin or unpin the expanded island.
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.mode === "collapsed" || root.mode === "expanded"
+        onClicked: root.pinned = !root.pinned
+    }
+
+    CollapsedContent {
+        anchors.centerIn: parent
+        shown: root.mode === "collapsed"
+    }
+
+    NotificationPopup {
+        id: popup
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.island.popupWidth
+        notification: root.popupNotification
+        shown: root.mode === "notification"
+        onCloseRequested: root.popupNotification = null
+    }
+
+    OsdContent {
+        anchors.centerIn: parent
+        width: Theme.island.osdWidth
+        height: Theme.island.osdHeight
+        shown: root.mode === "osd"
+        kind: root.osdKind
+    }
+
+    // Laid out at full size from the start, so the island's edges reveal it
+    // instead of the content reflowing while the island grows.
+    ExpandedContent {
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.island.expandedWidth
+        height: Theme.island.expandedHeight
+        shown: root.mode === "expanded"
+        onControlCenterRequested: root.controlCenterOpen = true
+    }
+
+    AuthCard {
+        id: authCard
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.auth.width
+        shown: root.mode === "auth"
+    }
+
+    PowerMenu {
+        id: powerMenu
+        anchors.centerIn: parent
+        shown: root.mode === "power"
+        onCloseRequested: Panels.close()
+    }
+
+    AppLauncher {
+        id: launcher
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.launcher.width
+        shown: root.mode === "launcher"
+        onCloseRequested: Panels.close()
+    }
+
+    WallpaperPicker {
+        id: wallpaperPicker
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.picker.width
+        shown: root.mode === "wallpaper"
+        onCloseRequested: Panels.close()
+    }
+
+    // A panel replaces the control center rather than stacking over it.
+    onPanelChanged: {
+        if (panel !== "")
+            controlCenterOpen = false;
+    }
+
+    ControlCenter {
+        id: controlCenter
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.island.expandedWidth
+        height: implicitHeight
+        shown: root.mode === "control"
+        onCloseRequested: root.controlCenterOpen = false
+    }
+}

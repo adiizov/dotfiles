@@ -1,0 +1,90 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.services
+import qs.components
+import qs.components.icons
+
+// The tile grid: network and audio output on top; Bluetooth, Peace and Night Light below.
+GridLayout {
+    columns: 3
+    rowSpacing: Theme.controlCenter.spacing
+    columnSpacing: Theme.controlCenter.spacing
+
+    ToggleTile {
+        id: network
+        Layout.fillWidth: true
+        title: Network.kind === "wired" ? "Ethernet" : "Wi-Fi"
+        subtitle: Network.label
+        active: Network.online
+
+        EthernetIcon {
+            visible: Network.kind === "wired"
+            color: network.foreground
+        }
+
+        WifiIcon {
+            visible: Network.kind !== "wired"
+            strength: Network.strength
+            color: network.foreground
+            dimColor: Qt.alpha(network.foreground, 0.3)
+        }
+    }
+
+    ToggleTile {
+        id: audio
+        Layout.fillWidth: true
+        Layout.columnSpan: 2
+        title: "Audio"
+        subtitle: Audio.sinkName
+        active: !Audio.muted
+        onClicked: Audio.nextSink()
+
+        SpeakerIcon {
+            volume: Audio.volume
+            muted: Audio.muted
+            color: audio.foreground
+        }
+    }
+
+    ToggleTile {
+        id: bluetooth
+        Layout.fillWidth: true
+        title: "Bluetooth"
+        subtitle: BluetoothStatus.label
+        available: BluetoothStatus.available
+        active: BluetoothStatus.enabled
+        onClicked: BluetoothStatus.toggle()
+
+        BluetoothIcon {
+            color: bluetooth.foreground
+        }
+    }
+
+    ToggleTile {
+        id: peace
+        Layout.fillWidth: true
+        title: "Peace"
+        subtitle: Notifications.peace ? "On" : "Off"
+        active: Notifications.peace
+        onClicked: Notifications.peace = !Notifications.peace
+
+        PeaceIcon {
+            color: peace.foreground
+        }
+    }
+
+    ToggleTile {
+        id: nightLight
+        Layout.fillWidth: true
+        title: "Night Light"
+        subtitle: NightLight.available ? (NightLight.enabled ? "On" : "Off") : "Unavailable"
+        available: NightLight.available
+        active: NightLight.enabled
+        onClicked: NightLight.toggle()
+
+        MoonIcon {
+            color: nightLight.foreground
+        }
+    }
+}

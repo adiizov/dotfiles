@@ -1,0 +1,87 @@
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import qs.services
+import qs.config
+
+// A transparent layer-shell surface at the top of one screen.
+// It is sized for the island's largest state and never resizes; the island morphs inside it.
+// The input mask follows the island, so clicks anywhere else reach the windows below.
+PanelWindow {
+    id: root
+
+    required property ShellScreen modelData
+
+    // Room around the island so its shadow isn't clipped.
+    readonly property int shadowRoom: 24
+
+    screen: modelData
+    anchors.top: true
+    implicitWidth: Theme.island.expandedWidth + 2 * shadowRoom
+    implicitHeight: Theme.island.topMargin + Math.max(Theme.island.expandedHeight, Theme.controlCenter.maxHeight) + shadowRoom
+    color: "transparent"
+
+    // Reserve space for the collapsed pill only; the expanded island floats over windows.
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: Theme.island.topMargin + Theme.island.collapsedHeight
+
+    WlrLayershell.namespace: "quickshell:island"
+    WlrLayershell.layer: WlrLayer.Top
+    // The modes driven from the keyboard.
+    readonly property bool wantsKeyboard: ["launcher", "power", "wallpaper", "auth"].includes(island.mode)
+
+    // Take the keyboard only while there's something to type into.
+    WlrLayershell.keyboardFocus: wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // Clicking anywhere outside the island closes what's open; for a password
+    // prompt that means cancelling the request, so nothing is left half-approved.
+    // The grab starts a moment after the mode opens: requested in the same frame
+    // that the surface asks for keyboard focus, Hyprland clears it straight away.
+    HyprlandFocusGrab {
+        id: grab
+        windows: [root]
+        onCleared: {
+            if (island.mode === "auth")
+                Polkit.cancel();
+            else
+                Panels.close();
+        }
+    }
+
+    Timer {
+        id: grabDelay
+        interval: 100
+        onTriggered: grab.active = true
+    }
+
+    Connections {
+        target: island
+        function onModeChanged() {
+            grab.active = false;
+            if (root.wantsKeyboard)
+                grabDelay.restart();
+        }
+    }
+
+    mask: Region {
+        item: island
+    }
+
+    RectangularShadow {
+        anchors.fill: island
+        radius: island.radius
+        blur: 18
+        offset.y: 3
+        color: Theme.colors.shadow
+    }
+
+    Island {
+        id: island
+        screenName: root.modelData.name
+        anchors.top: parent.top
+        anchors.topMargin: Theme.island.topMargin
+        anchors.horizontalCenter: parent.horizontalCenter
+    }
+}
