@@ -35,7 +35,7 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "kitty"
+local terminal    = "ghostty"
 local fileManager = "dolphin"
 local menu        = "hyprlauncher"
 
@@ -105,8 +105,8 @@ end
 
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 20,
+        gaps_in  = 6,
+        gaps_out = 16,
 
         border_size = 2,
 
@@ -123,25 +123,35 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
-        rounding_power = 2,
+        -- Softer than the island's 28px (windows are much bigger), and a squircle
+        -- rather than a plain arc, like the island's corners.
+        rounding       = 18,
+        rounding_power = 2.6,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
+        -- A wide, soft shadow that lifts the focused window; a fainter one for the rest.
         shadow = {
-            enabled      = true,
-            range        = 4,
-            render_power = 3,
-            color        = 0xee1a1a1a,
+            enabled        = true,
+            range          = 28,
+            render_power   = 3,
+            offset         = "0 8",
+            color          = 0x66000000,
+            color_inactive = 0x33000000,
         },
 
+        -- Strong frosted glass behind translucent windows (Ghostty, the island).
         blur = {
             enabled   = true,
-            size      = 3,
-            passes    = 1,
-            vibrancy  = 0.1696,
+            size      = 8,
+            passes    = 3,
+            noise     = 0.02,
+            -- Darker glass, so bright wallpapers don't wash windows out to grey.
+            brightness = 0.75,
+            contrast   = 0.9,
+            vibrancy   = 0.2,
         },
     },
 
@@ -173,9 +183,9 @@ hl.animation({ leaf = "layersIn",      enabled = true,  speed = 4,    bezier = "
 hl.animation({ leaf = "layersOut",     enabled = true,  speed = 1.5,  bezier = "linear",       style = "fade" })
 hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces",    enabled = true,  speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 1.94, bezier = "almostLinear", style = "fade" })
+-- Workspaces slide a little and fade, rather than only fading.
+hl.animation({ leaf = "workspaces",       enabled = true,  speed = 3.5,  bezier = "easeOutQuint", style = "slidefade 12%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true,  speed = 3.5,  bezier = "easeOutQuint", style = "slidefadevert 12%" })
 hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
@@ -297,7 +307,9 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind("ALT + D", hl.dsp.exec_cmd("qs ipc call launcher toggle")) -- app launcher in the Quickshell island
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call power toggle")) -- power menu in the Quickshell island
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))         -- lock screen (Quickshell)
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle")) -- wallpaper and color picker (Quickshell)
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle")) -- wallpaper picker (Quickshell)
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call theme toggle"))     -- color theme panel (Quickshell)
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs ipc call settings toggle")) -- settings panel (Quickshell)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -387,6 +399,36 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Small utility windows and dialogs float in the middle instead of splitting the screen.
+hl.window_rule({
+    name  = "float-utilities",
+    match = { class = "^(org.pulseaudio.pavucontrol|blueman-manager|nm-connection-editor|xdg-desktop-portal-gtk|hyprpolkitagent|org.gnome.Calculator|nwg-look|qt6ct)$" },
+
+    float  = true,
+    center = true,
+    size   = "monitor_w*0.42 monitor_h*0.55",
+})
+
+hl.window_rule({
+    name  = "float-dialogs",
+    match = { title = "^(Open File|Open Folder|Save As|Save File|Select a File|Choose Files|File Upload|Library|Properties)(.*)$" },
+
+    float  = true,
+    center = true,
+})
+
+-- Picture-in-picture video: pinned to every workspace, in the bottom-right corner.
+hl.window_rule({
+    name  = "picture-in-picture",
+    match = { title = "^(Picture-in-Picture|Картинка в картинке)$" },
+
+    float             = true,
+    pin               = true,
+    keep_aspect_ratio = true,
+    size              = "monitor_w*0.25 monitor_h*0.25",
+    move              = "monitor_w*0.75-16 monitor_h*0.75-16",
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({
