@@ -6,6 +6,8 @@ import qs.services
 // Theme panel (Super+T): one grid of every color theme, the styles made from the
 // current wallpaper first, then the fixed themes. It scrolls past three rows.
 //
+// Dark and light each have their own list: the wallpaper styles, then that appearance's
+// fixed themes; the switch in the header (or D / L) changes the appearance.
 // Arrows move and apply the theme at once, so you see it right away; a click applies,
 // Enter or Escape closes.
 Item {
@@ -18,7 +20,7 @@ Item {
     // Every choice in grid order: the wallpaper styles, then the fixed themes.
     readonly property var choices: [
         ...Palettes.wallpaperVariants.map(variant => ({ mode: `wallpaper:${variant.id}` })),
-        ...Palettes.presets.map(preset => ({ mode: preset.name }))
+        ...Palettes.presetsFor(ColorScheme.appearance).map(preset => ({ mode: preset.name }))
     ]
 
     readonly property int cellWidth: Theme.themes.cardWidth + Theme.themes.spacing
@@ -67,10 +69,24 @@ Item {
     onShownChanged: {
         if (!shown)
             return;
+        showActive();
+        grid.forceActiveFocus();
+    }
+
+    function showActive() {
         grid.currentIndex = Math.max(0, choices.findIndex(choice => choice.mode === ColorScheme.mode));
         grid.contentY = 0;
         reveal(grid.currentIndex);
-        grid.forceActiveFocus();
+    }
+
+    // Switching appearance swaps the list: land on that appearance's theme.
+    Connections {
+        target: ColorScheme
+
+        function onAppearanceChanged() {
+            if (root.shown)
+                root.showActive();
+        }
     }
 
     PanelHeader {
@@ -81,6 +97,18 @@ Item {
         anchors.margins: Theme.themes.padding
         title: "Theme"
         note: Wallpaper.stillPath === "" ? "pick a wallpaper for its styles (Super+W)" : ""
+
+        TextButton {
+            text: "Dark"
+            primary: !ColorScheme.isLight
+            onClicked: ColorScheme.setAppearance("dark")
+        }
+
+        TextButton {
+            text: "Light"
+            primary: ColorScheme.isLight
+            onClicked: ColorScheme.setAppearance("light")
+        }
     }
 
     // The cells include the gap after each card, so the grid reaches into the right
@@ -122,5 +150,12 @@ Item {
         Keys.onDownPressed: root.select(currentIndex + Theme.themes.columns)
         Keys.onTabPressed: root.select(currentIndex + 1)
         Keys.onBacktabPressed: root.select(currentIndex - 1)
+        Keys.onPressed: event => {
+            event.accepted = event.key === Qt.Key_D || event.key === Qt.Key_L;
+            if (event.key === Qt.Key_D)
+                ColorScheme.setAppearance("dark");
+            else if (event.key === Qt.Key_L)
+                ColorScheme.setAppearance("light");
+        }
     }
 }

@@ -5,7 +5,8 @@ import qs.services
 import qs.components
 import qs.components.icons
 
-// The tile grid: network and audio output on top; Bluetooth, Peace and Night Light below.
+// The tile grid: network, audio output and dark mode on top; Bluetooth, Peace and Night
+// Light below.
 GridLayout {
     columns: 3
     rowSpacing: Theme.controlCenter.spacing
@@ -34,7 +35,6 @@ GridLayout {
     ToggleTile {
         id: audio
         Layout.fillWidth: true
-        Layout.columnSpan: 2
         title: "Audio"
         subtitle: Audio.sinkName
         active: !Audio.muted
@@ -44,6 +44,19 @@ GridLayout {
             volume: Audio.volume
             muted: Audio.muted
             color: audio.foreground
+        }
+    }
+
+    ToggleTile {
+        id: darkMode
+        Layout.fillWidth: true
+        title: "Dark mode"
+        subtitle: active ? "On" : "Off"
+        active: !ColorScheme.isLight
+        onClicked: ColorScheme.toggleAppearance()
+
+        ContrastIcon {
+            color: darkMode.foreground
         }
     }
 
