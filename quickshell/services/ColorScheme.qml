@@ -40,7 +40,14 @@ Singleton {
 
     // What apps get: the current appearance's theme. In light, a wallpaper style that
     // isn't ready yet falls back to the first light theme, never to dark colors.
-    readonly property var appPalette: paletteFor(mode) ?? Palettes.presetsFor(appearance)[0].colors
+    readonly property var appPalette: appPaletteIn(appearance)
+
+    // The app palette each appearance would give right now (GTK4 gets both, so its apps
+    // can follow a switch without a restart).
+    function appPaletteIn(someAppearance: string): var {
+        const someMode = someAppearance === "light" ? lightMode : darkMode;
+        return paletteIn(someMode, someAppearance) ?? Palettes.presetsFor(someAppearance)[0].colors;
+    }
 
     // What the island draws with: always dark. In light that is the same wallpaper style
     // made dark, or the dark theme a light preset names.
@@ -85,11 +92,15 @@ Singleton {
     // The colors a mode would give apps in the current appearance right now, or null if
     // they aren't known yet (no wallpaper, or matugen hasn't answered).
     function paletteFor(someMode: string): var {
+        return paletteIn(someMode, appearance);
+    }
+
+    function paletteIn(someMode: string, someAppearance: string): var {
         if (someMode.startsWith("wallpaper:")) {
             const id = someMode.slice("wallpaper:".length);
-            return (isLight ? lightWallpaperPalettes : wallpaperPalettes)[id] ?? null;
+            return (someAppearance === "light" ? lightWallpaperPalettes : wallpaperPalettes)[id] ?? null;
         }
-        return Palettes.presetsFor(appearance).find(preset => preset.name === someMode)?.colors ?? null;
+        return Palettes.presetsFor(someAppearance).find(preset => preset.name === someMode)?.colors ?? null;
     }
 
     // Asks matugen for every variant's palette, dark and light, one at a time.
@@ -318,5 +329,129 @@ Singleton {
         blockWrites: true
         onLoaded: root.applyTerminalColors()
         onLoadFailed: root.applyTerminalColors()
+    }
+
+    // --- GTK apps ----------------------------------------------------------------
+
+    // adw-gtk3 (GTK3) and libadwaita (GTK4) read these named colors, so apps like Files
+    // take the theme; gsettings tells them dark or light.
+    function gtkColors(p: var): string {
+        const colors = [
+            ["accent_color", p.accent],
+            ["accent_bg_color", p.accent],
+            ["accent_fg_color", p.accentText],
+            ["window_bg_color", p.surface],
+            ["window_fg_color", p.text],
+            ["view_bg_color", p.island],
+            ["view_fg_color", p.text],
+            ["headerbar_bg_color", p.surface],
+            ["headerbar_fg_color", p.text],
+            ["sidebar_bg_color", p.island],
+            ["sidebar_fg_color", p.text],
+            ["card_bg_color", p.surfaceHover],
+            ["card_fg_color", p.text],
+            ["popover_bg_color", p.surface],
+            ["popover_fg_color", p.text],
+            ["dialog_bg_color", p.surface],
+            ["dialog_fg_color", p.text],
+            ["destructive_color", p.critical],
+            ["destructive_bg_color", p.critical],
+            ["borders", p.border]
+        ];
+        return colors.map(([name, value]) => `@define-color ${name} ${value};`).join("\n");
+    }
+
+    readonly property string gtkHeader: "/* Written by Quickshell (services/ColorScheme.qml) when the color theme changes. */"
+
+    // GTK3 reads ~/.config/gtk-3.0/gtk.css once, at start, so colors there would stick
+    // until a restart. Instead they go into a theme of our own on top of adw-gtk3; GTK
+    // re-reads a theme when its name changes, so there are two (A and B), and each change
+    // is written to the one not in use and then switched to.
+    readonly property string gtk3Css: {
+        const base = isLight ? "adw-gtk3" : "adw-gtk3-dark";
+        return `${gtkHeader}\n@import url("file:///usr/share/themes/${base}/gtk-3.0/gtk.css");\n${gtkColors(appPalette)}\n`;
+    }
+
+    // libadwaita follows a dark/light switch live but reads gtk.css once, so it gets both
+    // appearances, each under its own media query.
+    readonly property string gtk4Css: [
+        gtkHeader,
+        `@media (prefers-color-scheme: light) {\n${gtkColors(appPaletteIn("light"))}\n}`,
+        `@media (prefers-color-scheme: dark) {\n${gtkColors(appPaletteIn("dark"))}\n}`,
+        ""
+    ].join("\n")
+
+    // The Island theme GTK is on now; read from gsettings at start, so the first change
+    // after a restart still goes to the other one.
+    property string gtkTheme: ""
+    property bool gtkReady: false
+
+    // One switch changes several colors at once; apply them together, so the theme flips
+    // once per change and not back again.
+    onGtk3CssChanged: gtkTimer.restart()
+    onGtk4CssChanged: gtkTimer.restart()
+
+    Timer {
+        id: gtkTimer
+        interval: 50
+        onTriggered: root.applyGtk()
+    }
+
+    function applyGtk() {
+        // Only inside Hyprland: the login screen (greeter.qml) loads this too, under cage.
+        if (!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || !gtkReady)
+            return;
+        gtkTheme = gtkTheme === "Island-A" ? "Island-B" : "Island-A";
+        const themeFile = gtkTheme === "Island-A" ? gtkThemeA : gtkThemeB;
+        themeFile.setText(gtk3Css);
+        gtk4File.setText(gtk4Css);
+        // No colors here, or GTK3 apps would keep their start-up ones.
+        gtk3User.setText(`${gtkHeader}\n/* Colors come from the Island-A / Island-B themes. */\n`);
+        const set = (key, value) => `gsettings set org.gnome.desktop.interface ${key} ${value}`;
+        Quickshell.execDetached(["sh", "-c", [set("color-scheme", isLight ? "prefer-light" : "prefer-dark"), set("gtk-theme", gtkTheme)].join(" && ")]);
+    }
+
+    readonly property string themesDir: `${Quickshell.env("HOME")}/.local/share/themes`
+
+    Process {
+        running: true
+        command: ["sh", "-c", `mkdir -p "${root.themesDir}/Island-A/gtk-3.0" "${root.themesDir}/Island-B/gtk-3.0" && gsettings get org.gnome.desktop.interface gtk-theme`]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.gtkTheme = text.trim().replace(/'/g, "");
+                root.gtkReady = true;
+                root.applyGtk();
+            }
+        }
+    }
+
+    FileView {
+        id: gtkThemeA
+        path: `${root.themesDir}/Island-A/gtk-3.0/gtk.css`
+        printErrors: false
+        blockWrites: true
+        atomicWrites: true
+    }
+
+    FileView {
+        id: gtkThemeB
+        path: `${root.themesDir}/Island-B/gtk-3.0/gtk.css`
+        printErrors: false
+        blockWrites: true
+        atomicWrites: true
+    }
+
+    FileView {
+        id: gtk3User
+        path: `${Quickshell.env("HOME")}/.config/gtk-3.0/gtk.css`
+        printErrors: false
+        blockWrites: true
+    }
+
+    FileView {
+        id: gtk4File
+        path: `${Quickshell.env("HOME")}/.config/gtk-4.0/gtk.css`
+        printErrors: false
+        blockWrites: true
     }
 }
