@@ -72,8 +72,23 @@ Singleton {
 
     readonly property string modeName: nameFor(mode)
 
-    // Sets the theme of the current appearance.
+    // Whether a mode is one of the current appearance's themes: a known wallpaper style or
+    // one of its presets.
+    function offers(someMode: string): bool {
+        if (someMode.startsWith("wallpaper:")) {
+            const id = someMode.slice("wallpaper:".length);
+            return Palettes.wallpaperVariants.some(variant => variant.id === id);
+        }
+        return Palettes.presetsFor(appearance).some(preset => preset.name === someMode);
+    }
+
+    // Sets the theme of the current appearance. A theme from the other appearance's list,
+    // or one that doesn't exist, is refused, so the saved state never mixes them.
     function setMode(newMode: string) {
+        if (!offers(newMode)) {
+            console.warn(`ColorScheme: "${newMode}" isn't a ${appearance} theme`);
+            return;
+        }
         if (isLight)
             state.lightMode = newMode;
         else
