@@ -55,14 +55,16 @@ Item {
             return "control";
         if (popupNotification)
             return "notification";
-        if (pinned || (hover.hovered && !hoverSuppressed) || collapseDelay.running)
+        if (pinned || (hovered && !hoverSuppressed) || collapseDelay.running)
             return "expanded";
         if (osdTimer.running)
             return "osd";
         return "collapsed";
     }
 
-    implicitWidth: {
+    // The size the current mode wants. The island animates toward it; IslandWindow catches
+    // the hover and input on a still rectangle of this size, not on the moving island.
+    readonly property real targetWidth: {
         switch (mode) {
         case "collapsed":
             return Media.isPlaying ? Theme.island.collapsedPlayingWidth : Theme.island.collapsedWidth;
@@ -86,7 +88,7 @@ Item {
             return Theme.island.expandedWidth;
         }
     }
-    implicitHeight: {
+    readonly property real targetHeight: {
         switch (mode) {
         case "collapsed":
             return Theme.island.collapsedHeight;
@@ -112,6 +114,9 @@ Item {
             return controlCenter.implicitHeight;
         }
     }
+
+    implicitWidth: targetWidth
+    implicitHeight: targetHeight
 
     // Fully round while it's a pill, softer corners as it grows.
     readonly property real radius: {
@@ -145,23 +150,25 @@ Item {
         MotionAnimation {}
     }
 
-    HoverHandler {
-        id: hover
-        onHoveredChanged: {
-            if (!hovered) {
-                if (root.hoverSuppressed)
-                    root.hoverSuppressed = false;
-                else
-                    collapseDelay.restart();
-            }
+    // Whether the pointer is over the island. Set by IslandWindow, which tracks it on a
+    // still rectangle of the target size: a hover test on the island itself flips on and
+    // off every frame while the island grows under a resting pointer.
+    property bool hovered: false
 
-            // Hold a pop-up still while the pointer is on it.
-            if (root.popupNotification) {
-                if (hovered)
-                    popupTimer.stop();
-                else
-                    popupTimer.restart();
-            }
+    onHoveredChanged: {
+        if (!hovered) {
+            if (root.hoverSuppressed)
+                root.hoverSuppressed = false;
+            else
+                collapseDelay.restart();
+        }
+
+        // Hold a pop-up still while the pointer is on it.
+        if (root.popupNotification) {
+            if (hovered)
+                popupTimer.stop();
+            else
+                popupTimer.restart();
         }
     }
 
@@ -346,7 +353,7 @@ Item {
         }
         pinned = false;
         collapseDelay.stop();
-        hoverSuppressed = hover.hovered;
+        hoverSuppressed = hovered;
     }
 
     ControlCenter {

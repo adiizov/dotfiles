@@ -8,7 +8,8 @@ import qs.config
 
 // A transparent layer-shell surface at the top of one screen.
 // It is sized for the island's largest state and never resizes; the island morphs inside it.
-// The input mask follows the island, so clicks anywhere else reach the windows below.
+// Input and hover use a still rectangle of the island's target size (`hitArea`), so clicks
+// anywhere else reach the windows below.
 PanelWindow {
     id: root
 
@@ -72,7 +73,7 @@ PanelWindow {
     }
 
     mask: Region {
-        item: island
+        item: hitArea
     }
 
     RectangularShadow {
@@ -83,8 +84,25 @@ PanelWindow {
         color: Theme.colors.shadow
     }
 
+    // Where the island is headed: the target size of its mode, at its place, without the
+    // animation. Hover is read here: on the growing island itself it flickers.
+    Item {
+        id: hitArea
+        anchors.top: parent.top
+        anchors.topMargin: Theme.island.topMargin
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: island.targetWidth
+        height: island.targetHeight
+        z: 1
+
+        HoverHandler {
+            id: hitHover
+        }
+    }
+
     Island {
         id: island
+        hovered: hitHover.hovered
         screenName: root.modelData.name
         anchors.top: parent.top
         anchors.topMargin: Theme.island.topMargin
