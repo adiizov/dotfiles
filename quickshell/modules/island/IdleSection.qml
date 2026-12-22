@@ -2,107 +2,64 @@ import QtQuick
 import qs.config
 import qs.services
 import qs.components
-import qs.components.icons
 
-// Shown in place of the player when nothing is playing:
-// a greeting for the time of day and a one-line summary of what's waiting.
+// Shown in place of the player when nothing is playing: just the Arch logo on a tile the
+// size of the cover art, so the island keeps its shape with or without music. Clicking it
+// opens the power menu (like Super+Escape). A small dot on its corner marks waiting
+// notifications.
 Item {
     id: root
 
-    readonly property bool daytime: Time.partOfDay === "morning" || Time.partOfDay === "afternoon"
+    implicitHeight: tile.height
 
-    readonly property string greeting: {
-        switch (Time.partOfDay) {
-        case "morning":
-            return "Good morning";
-        case "afternoon":
-            return "Good afternoon";
-        case "evening":
-            return "Good evening";
-        default:
-            return "Good night";
-        }
-    }
-
-    // The most useful thing to know at a glance, in order of importance.
-    readonly property string summary: {
-        if (Notifications.peace)
-            return "Peace is on";
-        if (Notifications.count === 1)
-            return "1 notification";
-        if (Notifications.count > 1)
-            return `${Notifications.count} notifications`;
-        return "You're all caught up";
-    }
-
-    implicitHeight: badge.height
-
-    // Same footprint as the cover art, so the island looks the same with or without music.
-    SmoothRectangle {
-        id: badge
+    MouseArea {
+        id: tile
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: 48
-        height: 48
-        radius: 12
-        color: Theme.colors.surface
+        width: 52
+        height: 52
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        // Like Super+Escape: on the focused monitor.
+        onClicked: Panels.open("power")
 
-        SunIcon {
-            anchors.centerIn: parent
-            width: 22
-            height: 22
-            visible: root.daytime
-            color: Theme.colors.accent
+        SmoothRectangle {
+            anchors.fill: parent
+            radius: 14
+            color: tile.containsMouse ? Theme.colors.surfaceHover : Theme.colors.surface
+            scale: tile.pressed ? 0.94 : 1
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.motion.fast
+                }
+            }
+
+            Behavior on scale {
+                MotionAnimation {
+                    duration: Theme.motion.fast
+                }
+            }
         }
 
-        MoonIcon {
+        Text {
             anchors.centerIn: parent
-            width: 18
-            height: 18
-            visible: !root.daytime
+            text: "" // Arch logo (Nerd Font)
             color: Theme.colors.accent
+            font.family: Theme.fonts.mono
+            font.pixelSize: 28
         }
     }
 
-    Column {
-        anchors.left: badge.right
-        anchors.leftMargin: 10
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
-
-        Text {
-            width: parent.width
-            text: root.greeting
-            elide: Text.ElideRight
-            color: Theme.colors.text
-            font.family: Theme.fonts.sans
-            font.pixelSize: Theme.fonts.px(13)
-            font.weight: Font.Medium
-        }
-
-        Row {
-            width: parent.width
-            spacing: 6
-
-            // A small dot marks that something is waiting.
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 6
-                height: 6
-                radius: 3
-                visible: Notifications.count > 0 && !Notifications.peace
-                color: Theme.colors.accent
-            }
-
-            Text {
-                width: parent.width - (x > 0 ? x : 0)
-                text: root.summary
-                elide: Text.ElideRight
-                color: Theme.colors.subtext
-                font.family: Theme.fonts.sans
-                font.pixelSize: Theme.fonts.px(11)
-            }
-        }
+    Rectangle {
+        x: tile.x + tile.width - width / 2 - 4
+        y: tile.y - height / 2 + 4
+        width: 9
+        height: 9
+        radius: width / 2
+        visible: Notifications.count > 0 && !Notifications.peace
+        color: Theme.colors.accent
+        border.width: 2
+        border.color: Theme.colors.island
     }
 }
