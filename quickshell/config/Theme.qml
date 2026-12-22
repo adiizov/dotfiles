@@ -64,7 +64,9 @@ Singleton {
         readonly property int collapsedWidth: 104
         readonly property int collapsedPlayingWidth: 136
 
-        readonly property int expandedWidth: 680
+        readonly property int expandedWidth: 600
+        // Panels (control center, theme, settings, wallpaper) stay wider than the hover view.
+        readonly property int panelWidth: 680
         readonly property int expandedHeight: 80
         readonly property int expandedRadius: 26
 
@@ -114,7 +116,7 @@ Singleton {
     // The settings, theme and wallpaper panels share one look: as wide as the expanded
     // island, a title row, and a three-column grid that scrolls past `maxRows`.
     readonly property QtObject panel: QtObject {
-        readonly property int width: island.expandedWidth
+        readonly property int width: island.panelWidth
         readonly property int padding: 16
         readonly property int spacing: 10
         readonly property int headerHeight: 30

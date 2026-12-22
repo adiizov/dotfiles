@@ -28,13 +28,13 @@ Item {
         MotionAnimation {}
     }
 
-    // Left side: the player when there is one, otherwise a greeting.
+    // Left side: the track when one is loaded, otherwise a greeting.
     MediaSection {
         anchors.left: parent.left
         anchors.leftMargin: Theme.island.padding
         anchors.verticalCenter: parent.verticalCenter
         width: root.sideWidth
-        opacity: Media.hasPlayer ? 1 : 0
+        opacity: Media.hasTrack ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -49,7 +49,7 @@ Item {
         anchors.leftMargin: Theme.island.padding
         anchors.verticalCenter: parent.verticalCenter
         width: root.sideWidth
-        opacity: Media.hasPlayer ? 0 : 1
+        opacity: Media.hasTrack ? 0 : 1
         visible: opacity > 0
 
         Behavior on opacity {

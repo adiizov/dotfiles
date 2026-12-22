@@ -84,6 +84,8 @@ Item {
             return Theme.themes.width;
         case "settings":
             return Theme.settings.width;
+        case "control":
+            return Theme.island.panelWidth;
         default:
             return Theme.island.expandedWidth;
         }
@@ -360,7 +362,7 @@ Item {
         id: controlCenter
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Theme.island.expandedWidth
+        width: Theme.island.panelWidth
         height: implicitHeight
         shown: root.mode === "control"
         onCloseRequested: root.controlCenterOpen = false

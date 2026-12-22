@@ -12,6 +12,8 @@ Singleton {
     readonly property MprisPlayer player: players.find(p => p.isPlaying) ?? players[0] ?? null
 
     readonly property bool hasPlayer: player !== null
+    // A player that actually has a track loaded; an idle browser tab doesn't count.
+    readonly property bool hasTrack: hasPlayer && (player.trackTitle ?? "") !== ""
     readonly property bool isPlaying: player?.isPlaying ?? false
 
     readonly property string title: player?.trackTitle || "Nothing playing"
