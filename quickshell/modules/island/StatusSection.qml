@@ -4,77 +4,72 @@ import qs.services
 import qs.components
 import qs.components.icons
 
-// An outlined pill with network and volume.
-// Click it to open the control center; scroll over it to change the volume.
+// Volume, on a tile that mirrors the cover / Arch tile on the left: same size and corners.
+// The level fills the tile from the bottom, with the speaker and the number on top.
+// Click to open the control center, scroll to change the volume, right-click to mute.
 MouseArea {
     id: root
 
     readonly property real volumeStep: 0.05
+    readonly property real level: Audio.muted ? 0 : Math.min(Audio.volume, 1)
 
-    implicitWidth: content.implicitWidth + 2 * 12
-    implicitHeight: 32
+    implicitWidth: 52
+    implicitHeight: 52
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     onWheel: wheel => Audio.changeVolume(wheel.angleDelta.y > 0 ? volumeStep : -volumeStep)
+    onClicked: mouse => {
+        if (mouse.button === Qt.RightButton)
+            Audio.toggleMute();
+    }
 
-    Rectangle {
+    SmoothClippingRectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: 14
         color: root.containsMouse ? Theme.colors.surfaceHover : Theme.colors.surface
-        border.width: 1
-        border.color: Theme.colors.border
+        scale: root.pressed ? 0.94 : 1
 
-        Behavior on color {
-            ColorAnimation {
+        Behavior on scale {
+            MotionAnimation {
                 duration: Theme.motion.fast
             }
         }
-    }
 
-    Row {
-        id: content
-        anchors.centerIn: parent
-        spacing: 12
+        // The level.
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: parent.height * root.level
+            color: Theme.colors.accent
+            opacity: 0.22
 
-        Item {
-            anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: Network.kind === "wired" ? ethernet.implicitWidth : wifi.implicitWidth
-            implicitHeight: 14
-
-            EthernetIcon {
-                id: ethernet
-                anchors.centerIn: parent
-                visible: Network.kind === "wired"
-                color: Theme.colors.accent
-            }
-
-            WifiIcon {
-                id: wifi
-                anchors.centerIn: parent
-                visible: Network.kind !== "wired"
-                strength: Network.strength
-                color: Theme.colors.accent
+            Behavior on height {
+                MotionAnimation {
+                    duration: Theme.motion.fast
+                }
             }
         }
 
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+        Column {
+            anchors.centerIn: parent
+            spacing: 3
 
             SpeakerIcon {
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
                 volume: Audio.volume
                 muted: Audio.muted
                 color: Audio.muted ? Theme.colors.subtext : Theme.colors.accent
             }
 
             Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(Audio.volume * 100)
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Audio.muted ? "off" : Math.round(Audio.volume * 100)
                 color: Audio.muted ? Theme.colors.subtext : Theme.colors.text
                 font.family: Theme.fonts.mono
-                font.pixelSize: Theme.fonts.px(12)
+                font.pixelSize: Theme.fonts.px(11)
             }
         }
     }

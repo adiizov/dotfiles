@@ -3,7 +3,7 @@ import qs.config
 import qs.services
 import qs.components
 
-// Expanded state: media on the left, a large clock in the middle, status on the right.
+// Expanded state: media on the left, a large clock in the middle, volume on the right.
 // The clock is anchored to the true center so the side sections can't push it off-balance.
 Item {
     id: root
