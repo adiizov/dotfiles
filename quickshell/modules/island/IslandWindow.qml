@@ -20,7 +20,7 @@ PanelWindow {
 
     screen: modelData
     anchors.top: true
-    implicitWidth: Theme.island.expandedWidth + 2 * shadowRoom
+    implicitWidth: Math.max(Theme.island.expandedWidth, Theme.island.panelWidth) + 2 * shadowRoom
     implicitHeight: Theme.island.topMargin + Math.max(Theme.island.expandedHeight, Theme.controlCenter.maxHeight) + shadowRoom
     color: "transparent"
 
@@ -76,16 +76,9 @@ PanelWindow {
         item: hitArea
     }
 
-    RectangularShadow {
-        anchors.fill: island
-        radius: island.radius
-        blur: 18
-        offset.y: 3
-        color: Theme.colors.shadow
-    }
-
     // Where the island is headed: the target size of its mode, at its place, without the
-    // animation. Hover is read here: on the growing island itself it flickers.
+    // animation. Hover is read here, because on the growing island itself it flickers.
+    // The island is its child, so everything inside the island still gets hover too.
     Item {
         id: hitArea
         anchors.top: parent.top
@@ -93,19 +86,25 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: island.targetWidth
         height: island.targetHeight
-        z: 1
 
         HoverHandler {
             id: hitHover
         }
-    }
 
-    Island {
-        id: island
-        hovered: hitHover.hovered
-        screenName: root.modelData.name
-        anchors.top: parent.top
-        anchors.topMargin: Theme.island.topMargin
-        anchors.horizontalCenter: parent.horizontalCenter
+        RectangularShadow {
+            anchors.fill: island
+            radius: island.radius
+            blur: 18
+            offset.y: 3
+            color: Theme.colors.shadow
+        }
+
+        Island {
+            id: island
+            hovered: hitHover.hovered
+            screenName: root.modelData.name
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+        }
     }
 }
