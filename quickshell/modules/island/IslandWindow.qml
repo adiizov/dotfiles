@@ -79,16 +79,27 @@ PanelWindow {
     // Where the island is headed: the target size of its mode, at its place, without the
     // animation. Hover is read here, because on the growing island itself it flickers.
     // The island is its child, so everything inside the island still gets hover too.
+    // Expanded, it reaches `hoverSlack` past the island's sides and bottom, so slipping
+    // just off the edge doesn't close it.
     Item {
         id: hitArea
+
+        readonly property int slack: island.mode === "expanded" ? Theme.island.hoverSlack : 0
+
         anchors.top: parent.top
         anchors.topMargin: Theme.island.topMargin
         anchors.horizontalCenter: parent.horizontalCenter
-        width: island.targetWidth
-        height: island.targetHeight
+        width: island.targetWidth + 2 * slack
+        height: island.targetHeight + slack
 
         HoverHandler {
             id: hitHover
+        }
+
+        // A held mouse button keeps the island open, even if the pointer drifts off.
+        PointHandler {
+            id: hitPress
+            acceptedButtons: Qt.LeftButton
         }
 
         RectangularShadow {
@@ -102,6 +113,7 @@ PanelWindow {
         Island {
             id: island
             hovered: hitHover.hovered
+            held: hitPress.active
             screenName: root.modelData.name
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter

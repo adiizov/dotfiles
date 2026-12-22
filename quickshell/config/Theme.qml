@@ -70,8 +70,11 @@ Singleton {
         readonly property int expandedHeight: 80
         readonly property int expandedRadius: 26
 
-        // Grace period before collapsing, so brushing past the edge doesn't flicker.
-        readonly property int collapseDelay: 180
+        // Leaving the expanded island is forgiving: it closes only once the pointer is
+        // `hoverSlack` px past its sides or bottom, and then only after `collapseDelay` ms,
+        // cancelled if the pointer comes back. Opening still needs the pill itself.
+        readonly property int collapseDelay: 350
+        readonly property int hoverSlack: 24
 
         // Volume / brightness indicator.
         readonly property int osdWidth: 260

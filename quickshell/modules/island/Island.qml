@@ -22,8 +22,8 @@ import qs.modules.wallpaper
 // - "collapsed":    the compact clock pill.
 // - "osd":          a volume or brightness bar, shown briefly after the level changes.
 // - "notification": a new notification. Hovering pauses its countdown. Silenced in Peace mode.
-// - "expanded":  media, clock and status. Hover opens it; leaving closes it after a
-//                short grace period. Clicking empty space pins it open; clicking again unpins.
+// - "expanded":  media, clock and status. Hover opens it; leaving closes it once the
+//                pointer is a little past its edge and a short grace period has passed. Clicking empty space pins it open; clicking again unpins.
 // - "control":   the control center. Opened from the status pill, closed with its back arrow.
 //
 // Buttons are MouseAreas stacked above the background, so they take their own clicks
@@ -55,7 +55,7 @@ Item {
             return "control";
         if (popupNotification)
             return "notification";
-        if (pinned || (hovered && !hoverSuppressed) || collapseDelay.running)
+        if (pinned || held || (hovered && !hoverSuppressed) || collapseDelay.running)
             return "expanded";
         if (osdTimer.running)
             return "osd";
@@ -156,6 +156,13 @@ Item {
     // still rectangle of the target size: a hover test on the island itself flips on and
     // off every frame while the island grows under a resting pointer.
     property bool hovered: false
+    // Whether a mouse button is held down on the island (set by IslandWindow).
+    property bool held: false
+
+    onHeldChanged: {
+        if (!held && !hovered)
+            collapseDelay.restart();
+    }
 
     onHoveredChanged: {
         if (!hovered) {
