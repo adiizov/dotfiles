@@ -78,3 +78,22 @@ auth > panel > control > notification > expanded > flash > collapsed
 ## Left to the builder
 
 Exact sizes, icons, timeouts, spring constants — tuned in `Theme.qml` by eye.
+
+## Revision (2026-12-31, after trying it)
+
+Feedback: the spring felt jittery (back to the standard curve); every panel needs a back
+arrow (done: `Panels.back`). The user picked from mockups:
+
+- **Expanded view sides: "live slots".** The clock stays in the middle. Left: the thing
+  you're doing now — music playing > a running timer > paused music > the Arch tile
+  (power menu). Right: round quick buttons — mic mute, Peace, volume (click mutes,
+  scroll changes), and one that opens the control center (the old volume tile did that).
+- **Timer: its own panel with a dial.** A ring shows the minutes set (idle) or the time
+  left (running); scroll on it changes the minutes, presets 5/10/25/60, a stopwatch chip,
+  Start/Stop. The pill shows a small ring + the time. The control center's timer card
+  becomes one row that opens the panel. `qs ipc call timer panel`.
+- **Screenshots: a picker panel.** Area / Window / Screen tiles, delay 0/3/5 s, "Clipboard
+  only". Opened with Print (and `qs ipc call screenshot panel`). After a capture the
+  flash gets buttons: Open, Copy path, Delete (to trash).
+
+Labels stay in English like the rest of the shell.
