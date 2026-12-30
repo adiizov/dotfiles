@@ -43,7 +43,9 @@ Singleton {
 
         onNotification: notification => {
             notification.tracked = true;
-            root.received(notification);
+            // Ones carried over from before a config reload were already shown.
+            if (!notification.lastGeneration)
+                root.received(notification);
         }
     }
 }
