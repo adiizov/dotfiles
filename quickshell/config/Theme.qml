@@ -106,6 +106,13 @@ Singleton {
         readonly property int maxHeight: 820 // past this the notification list scrolls
     }
 
+    readonly property QtObject timer: QtObject {
+        readonly property int width: 320
+        readonly property int padding: 16
+        readonly property int radius: 28
+        readonly property int dial: 180
+    }
+
     readonly property QtObject calendar: QtObject {
         readonly property int cell: 42
         readonly property int padding: 16

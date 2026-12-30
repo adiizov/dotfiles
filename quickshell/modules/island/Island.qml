@@ -7,6 +7,7 @@ import qs.modules.controlcenter
 import qs.modules.launcher
 import qs.modules.auth
 import qs.modules.calendar
+import qs.modules.timer
 import qs.modules.power
 import qs.modules.settings
 import qs.modules.theme
@@ -18,6 +19,8 @@ import qs.modules.wallpaper
 // - "wallpaper":    the wallpaper picker. Opened from Settings.
 // - "theme":        the color theme panel. Opened from Settings.
 // - "calendar":     a month calendar. Opened by clicking the clock in the expanded view.
+// - "timer":        the timer and stopwatch with a dial. From the control center, the expanded view
+//                   or `qs ipc call timer panel`.
 // - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma, or the gear in the control center.
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
@@ -134,6 +137,8 @@ Item {
             return Theme.settings.width;
         case "calendar":
             return Theme.calendar.width;
+        case "timer":
+            return Theme.timer.width;
         case "control":
             return Theme.island.panelWidth;
         default:
@@ -164,6 +169,8 @@ Item {
             return settingsPanel.implicitHeight;
         case "calendar":
             return calendarPanel.implicitHeight;
+        case "timer":
+            return timerPanel.implicitHeight;
         default:
             return controlCenter.implicitHeight;
         }
@@ -191,6 +198,8 @@ Item {
             return Theme.settings.radius;
         case "calendar":
             return Theme.calendar.radius;
+        case "timer":
+            return Theme.timer.radius;
         default:
             return Math.min(height / 2, Theme.island.expandedRadius);
         }
@@ -422,6 +431,15 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Theme.settings.width
         shown: root.mode === "settings"
+        onCloseRequested: Panels.close()
+    }
+
+    TimerPanel {
+        id: timerPanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.timer.width
+        shown: root.mode === "timer"
         onCloseRequested: Panels.close()
     }
 

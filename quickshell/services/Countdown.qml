@@ -9,6 +9,7 @@ import Quickshell.Io
 //   qs ipc call timer start <minutes>
 //   qs ipc call timer stopwatch
 //   qs ipc call timer stop
+//   qs ipc call timer panel     (the panel with the dial)
 Singleton {
     id: root
 
@@ -18,6 +19,7 @@ Singleton {
     property alias endsAt: state.endsAt       // ms since epoch, timer only
     property alias startedAt: state.startedAt // ms since epoch
     property alias minutes: state.minutes
+    property alias preset: state.preset       // minutes the timer panel will start with
     property real now: Date.now()
 
     readonly property int seconds: !running ? 0 : stopwatch ? Math.floor((now - startedAt) / 1000) : Math.max(0, Math.ceil((endsAt - now) / 1000))
@@ -73,6 +75,7 @@ Singleton {
         property real endsAt: 0
         property real startedAt: 0
         property int minutes: 0
+        property int preset: 25
     }
 
     Timer {
@@ -97,6 +100,9 @@ Singleton {
         }
         function stop(): void {
             root.stop();
+        }
+        function panel(): void {
+            Panels.toggle("timer");
         }
     }
 }

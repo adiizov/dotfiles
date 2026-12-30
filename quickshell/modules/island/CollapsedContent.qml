@@ -80,12 +80,13 @@ Row {
         visible: Countdown.running
         spacing: 5
 
-        Text {
+        ProgressRing {
             anchors.verticalCenter: parent.verticalCenter
-            text: "󰔛"
+            width: 14
+            height: 14
+            lineWidth: 2.5
             color: Theme.colors.warning
-            font.family: Theme.fonts.mono
-            font.pixelSize: Theme.fonts.px(13)
+            value: Countdown.stopwatch ? (Countdown.seconds % 60) / 60 : 1 - Countdown.progress
         }
 
         Text {

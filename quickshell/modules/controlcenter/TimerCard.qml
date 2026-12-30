@@ -3,88 +3,62 @@ import qs.config
 import qs.services
 import qs.components
 
-// Timer row in the control center: presets and a stopwatch; while one runs, the time
-// left (or gone by), a thin progress line and Stop. The island's pill shows it too.
-SmoothClippingRectangle {
+// Timer row in the control center: what the timer is doing, and a click opens the timer
+// panel with the dial (it replaces the control center, like the other panels).
+MouseArea {
     id: root
 
-    readonly property var presets: [5, 10, 25, 60]
-
     implicitHeight: 48
-    radius: 16
-    color: Theme.colors.surface
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onClicked: Panels.open("timer")
 
-    // Progress of a running timer, filling from the left.
-    Rectangle {
+    SmoothRectangle {
+        anchors.fill: parent
+        radius: 16
+        color: root.containsMouse ? Theme.colors.surfaceHover : Theme.colors.surface
+    }
+
+    ProgressRing {
+        id: ring
         anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: parent.width * Countdown.progress
-        visible: Countdown.running && !Countdown.stopwatch
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 26
+        height: 26
+        lineWidth: 3
         color: Theme.colors.warning
-        opacity: 0.16
-
-        Behavior on width {
-            NumberAnimation {
-                duration: 250
-            }
-        }
+        value: !Countdown.running ? 0 : Countdown.stopwatch ? (Countdown.seconds % 60) / 60 : 1 - Countdown.progress
     }
 
     Text {
-        id: icon
-        anchors.left: parent.left
-        anchors.leftMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        text: "󰔛"
-        color: Theme.colors.warning
-        font.family: Theme.fonts.mono
-        font.pixelSize: 18
-    }
-
-    // Idle: the presets.
-    Row {
-        anchors.left: icon.right
+        anchors.left: ring.right
         anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
-        visible: !Countdown.running
-
-        Repeater {
-            model: root.presets
-
-            TextButton {
-                required property int modelData
-                text: modelData + " min"
-                onClicked: Countdown.start(modelData)
-            }
-        }
-
-        TextButton {
-            text: "Stopwatch"
-            onClicked: Countdown.startStopwatch()
-        }
-    }
-
-    // Running: the time and Stop.
-    Text {
-        anchors.left: icon.right
-        anchors.leftMargin: 12
-        anchors.verticalCenter: parent.verticalCenter
-        visible: Countdown.running
-        text: Countdown.stopwatch ? `Stopwatch · ${Countdown.label}` : `${Countdown.label} left of ${Countdown.minutes} min`
+        text: "Timer"
         color: Theme.colors.text
-        font.family: Theme.fonts.mono
-        font.pixelSize: Theme.fonts.px(13)
+        font.family: Theme.fonts.sans
+        font.pixelSize: Theme.fonts.px(14)
         font.weight: Font.Medium
     }
 
-    TextButton {
-        anchors.right: parent.right
-        anchors.rightMargin: 9
+    Text {
+        anchors.right: chevron.left
+        anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        visible: Countdown.running
-        text: "Stop"
-        onClicked: Countdown.stop()
+        text: !Countdown.running ? "Off" : Countdown.stopwatch ? `Stopwatch · ${Countdown.label}` : `${Countdown.label} left`
+        color: Countdown.running ? Theme.colors.warning : Theme.colors.subtext
+        font.family: Theme.fonts.mono
+        font.pixelSize: Theme.fonts.px(13)
+    }
+
+    Text {
+        id: chevron
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.verticalCenter: parent.verticalCenter
+        text: "›"
+        color: Theme.colors.subtext
+        font.pixelSize: 20
     }
 }
