@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import qs.config
 
 // The media player worth showing: whichever is playing, otherwise the first one found.
 Singleton {
@@ -19,6 +20,30 @@ Singleton {
     readonly property string title: player?.trackTitle || "Nothing playing"
     readonly property string artist: player?.trackArtist ?? ""
     readonly property string artUrl: player?.trackArtUrl ?? ""
+
+    // A color taken from the cover, for the progress line and the equalizer; the accent
+    // when there's no cover or it's all grey.
+    readonly property color tint: {
+        let best = null, bestScore = 0.18;
+        for (const c of quantizer.colors) {
+            const score = c.hslSaturation * Math.min(1, c.hslLightness * 2.5) * (c.hslLightness < 0.9 ? 1 : 0);
+            if (score > bestScore) {
+                best = c;
+                bestScore = score;
+            }
+        }
+        if (!best)
+            return Theme.colors.accent;
+        // Keep it readable on the dark island.
+        return Qt.hsla(best.hslHue, Math.min(1, best.hslSaturation * 1.1), Math.max(0.55, Math.min(0.75, best.hslLightness)), 1);
+    }
+
+    ColorQuantizer {
+        id: quantizer
+        source: root.artUrl
+        depth: 3
+        rescaleSize: 64
+    }
 
     // Playback progress, 0..1. Zero when the player doesn't report a length.
     readonly property real progress: player?.lengthSupported && player.length > 0 ? player.position / player.length : 0

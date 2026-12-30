@@ -64,8 +64,9 @@ Singleton {
         readonly property int padding: 14
 
         readonly property int collapsedHeight: Settings.barHeight // set in the settings panel
+        // The pill grows with what it shows (see CollapsedContent), never below collapsedWidth.
         readonly property int collapsedWidth: 104
-        readonly property int collapsedPlayingWidth: 136
+        readonly property int pillPadding: 18
 
         readonly property int expandedWidth: 600
         // Panels (control center, theme, settings, wallpaper) stay wider than the hover view.
@@ -183,5 +184,8 @@ Singleton {
         readonly property list<real> curve: [0.16, 1, 0.3, 1, 1, 1]
         readonly property int duration: 420
         readonly property int fast: 200
+        // The island's outline (components/SpringMotion.qml): a little overshoot, then settles.
+        readonly property real spring: 3.2
+        readonly property real damping: 0.28
     }
 }

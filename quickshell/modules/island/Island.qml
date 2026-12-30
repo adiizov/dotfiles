@@ -88,7 +88,7 @@ Item {
     readonly property real targetWidth: {
         switch (mode) {
         case "collapsed":
-            return Media.isPlaying ? Theme.island.collapsedPlayingWidth : Theme.island.collapsedWidth;
+            return Math.max(Theme.island.collapsedWidth, collapsed.implicitWidth + 2 * Theme.island.pillPadding);
         case "flash":
             return flash.implicitWidth;
         case "notification":
@@ -166,11 +166,11 @@ Item {
     clip: true
 
     Behavior on implicitWidth {
-        MotionAnimation {}
+        SpringMotion {}
     }
 
     Behavior on implicitHeight {
-        MotionAnimation {}
+        SpringMotion {}
     }
 
     // Whether the pointer is over the island. Set by IslandWindow, which tracks it on a
@@ -293,6 +293,7 @@ Item {
     }
 
     CollapsedContent {
+        id: collapsed
         anchors.centerIn: parent
         shown: root.mode === "collapsed"
     }
