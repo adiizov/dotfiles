@@ -6,8 +6,11 @@ import qs.components.icons
 
 // Now playing, in the expanded island: cover art, title and artist, and a thin progress
 // line. Pointing at it swaps the title for the playback controls in the same spot, so
-// nothing moves or squeezes; the cover itself plays and pauses on a click.
+// nothing moves or squeezes; the cover itself plays and pauses on a click, and scrolling
+// on it skips 5 s back or forth. Click or drag the progress line to seek. With more
+// than one player, dots in the corner show which one this is; clicking them switches.
 // While paused the cover dims under a play mark and the artist line says so.
+// The progress line and the equalizer take their color from the cover.
 Item {
     id: root
 
@@ -30,6 +33,7 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: Media.togglePlaying()
+        onWheel: wheel => Media.seekBy(wheel.angleDelta.y > 0 ? 5 : -5)
 
         SmoothClippingRectangle {
             anchors.fill: parent
@@ -107,10 +111,11 @@ Item {
                     active: Media.isPlaying
                     barCount: 3
                     maxHeight: 11
+                    color: Media.tint
                 }
 
                 Text {
-                    width: parent.width - (Media.isPlaying ? x : 0)
+                    width: parent.width - (Media.isPlaying ? x : 0) - (players.visible ? players.width + 6 : 0)
                     text: Media.title
                     elide: Text.ElideRight
                     color: Theme.colors.text
@@ -169,32 +174,114 @@ Item {
         }
     }
 
+    // --- Which player ---
+
+    MouseArea {
+        id: players
+        anchors.right: parent.right
+        anchors.top: art.top
+        anchors.topMargin: 2
+        visible: Media.withTracks.length > 1 && !root.showControls
+        width: dots.implicitWidth + 8
+        height: 14
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Media.cyclePlayer()
+
+        Row {
+            id: dots
+            anchors.centerIn: parent
+            spacing: 3
+
+            Repeater {
+                model: Media.withTracks
+
+                Rectangle {
+                    required property var modelData
+                    width: 5
+                    height: 5
+                    radius: 2.5
+                    color: modelData === Media.player ? Theme.colors.text : Theme.colors.muted
+                }
+            }
+        }
+    }
+
     // --- Progress ---
 
-    // Thin and quiet; hidden when the player doesn't report a length.
-    Rectangle {
+    // Thin and quiet; hidden when the player doesn't report a length. Grows a little and
+    // shows a knob under the pointer when the player can seek.
+    Item {
         id: progressTrack
         anchors.left: info.left
         anchors.right: parent.right
         anchors.bottom: art.bottom
         anchors.bottomMargin: 3
         height: 3
-        radius: height / 2
-        color: Theme.colors.track
         opacity: Media.progress > 0 ? 1 : 0
 
-        Rectangle {
-            width: parent.width * Math.min(1, Media.progress)
-            height: parent.height
-            radius: parent.radius
-            color: Media.isPlaying ? Theme.colors.accent : Theme.colors.subtext
+        readonly property bool active: seekArea.containsMouse || seekArea.pressed
+        // While dragging, the line follows the pointer instead of the player.
+        readonly property real shown: seekArea.pressed ? seekArea.fraction : Math.min(1, Media.progress)
 
-            Behavior on width {
-                NumberAnimation {
-                    duration: 1000
-                    easing.type: Easing.Linear
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: progressTrack.active ? 5 : 3
+            radius: height / 2
+            color: Theme.colors.track
+
+            Behavior on height {
+                MotionAnimation {
+                    duration: Theme.motion.fast
                 }
             }
+
+            Rectangle {
+                width: parent.width * progressTrack.shown
+                height: parent.height
+                radius: parent.radius
+                color: Media.isPlaying ? Media.tint : Theme.colors.subtext
+
+                Behavior on width {
+                    enabled: !seekArea.pressed
+                    NumberAnimation {
+                        duration: 1000
+                        easing.type: Easing.Linear
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            visible: progressTrack.active && Media.canSeek
+            x: parent.width * progressTrack.shown - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: 11
+            height: 11
+            radius: 5.5
+            color: Theme.colors.text
+        }
+
+        MouseArea {
+            id: seekArea
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            height: 14
+            enabled: Media.canSeek
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+
+            property real fraction: 0
+            function follow(x: real) {
+                fraction = Math.max(0, Math.min(1, x / width));
+            }
+            onPressed: mouse => follow(mouse.x)
+            onPositionChanged: mouse => {
+                if (pressed)
+                    follow(mouse.x);
+            }
+            onReleased: Media.seek(fraction)
         }
     }
 }
