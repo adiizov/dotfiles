@@ -41,13 +41,26 @@ Singleton {
         objects: root.micStreams
     }
 
+    Timer {
+        id: settle
+        interval: 1200
+        onTriggered: root.screencast = true
+    }
+
     Connections {
         target: Hyprland
 
-        // data: "<state>,<owner>", state 1 while a screencast runs.
+        // data: "<state>,<owner>", state 1 while a screencast runs. A screenshot is a
+        // screencast too, for a split second, so it only counts once it lasts.
         function onRawEvent(event) {
-            if (event.name === "screencast")
-                root.screencast = event.data.startsWith("1");
+            if (event.name !== "screencast")
+                return;
+            if (event.data.startsWith("1")) {
+                settle.restart();
+            } else {
+                settle.stop();
+                root.screencast = false;
+            }
         }
     }
 }

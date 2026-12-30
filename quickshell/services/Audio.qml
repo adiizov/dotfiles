@@ -53,6 +53,11 @@ Singleton {
             sink.audio.muted = !sink.audio.muted;
     }
 
+    function toggleSourceMute() {
+        if (source?.audio)
+            source.audio.muted = !source.audio.muted;
+    }
+
     // Switches to the next output device, wrapping around.
     function nextSink() {
         if (sinks.length < 2)
