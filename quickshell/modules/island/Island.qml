@@ -20,7 +20,8 @@ import qs.modules.wallpaper
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
 // - "collapsed":    the compact clock pill.
-// - "osd":          a volume or brightness bar, shown briefly after the level changes.
+// - "flash":        a live activity (services/Activities.qml): the volume or brightness bar,
+//                   the keyboard layout, a screenshot, a timer going off and so on.
 // - "notification": a new notification. Hovering pauses its countdown. Silenced in Peace mode.
 // - "expanded":  media, clock and status. Hover opens it; leaving closes it once the
 //                pointer is a little past its edge and a short grace period has passed. Clicking empty space pins it open; clicking again unpins.
@@ -44,7 +45,6 @@ Item {
     // pointer leaves, so the next hover opens it as usual.
     property bool hoverSuppressed: false
     property bool controlCenterOpen: false
-    property string osdKind: "volume" // which level the "osd" mode shows
     property Notification popupNotification // the notification being popped up, if any
 
     // The panel (launcher or power menu) open on this monitor, or "".
@@ -72,10 +72,14 @@ Item {
             return "control";
         if (popupNotification)
             return "notification";
+        // A flash you can click (a screenshot) or one that waits for you (a timer going
+        // off) holds its place under the pointer instead of turning into the hover view.
+        if (Activities.current && !pinned && (Activities.current.action || Activities.current.critical))
+            return "flash";
         if (pinned || held || (hovered && !hoverSuppressed) || collapseDelay.running)
             return "expanded";
-        if (osdTimer.running)
-            return "osd";
+        if (Activities.current)
+            return "flash";
         return "collapsed";
     }
 
@@ -85,8 +89,8 @@ Item {
         switch (mode) {
         case "collapsed":
             return Media.isPlaying ? Theme.island.collapsedPlayingWidth : Theme.island.collapsedWidth;
-        case "osd":
-            return Theme.island.osdWidth;
+        case "flash":
+            return flash.implicitWidth;
         case "notification":
             return Theme.island.popupWidth;
         case "launcher":
@@ -111,8 +115,8 @@ Item {
         switch (mode) {
         case "collapsed":
             return Theme.island.collapsedHeight;
-        case "osd":
-            return Theme.island.osdHeight;
+        case "flash":
+            return flash.implicitHeight;
         case "expanded":
             return Theme.island.expandedHeight;
         case "notification":
@@ -203,11 +207,19 @@ Item {
         interval: Theme.island.collapseDelay
     }
 
-    function showOsd(kind: string) {
-        if (!osdArmed.running && !osdSuppressed.running) {
-            osdKind = kind;
-            osdTimer.restart();
-        }
+    // The volume or brightness bar, as a flash. Every island hears the same change, so
+    // only the first one creates the flash; it's shared through Activities.
+    function showLevel(kind: string) {
+        if (osdArmed.running || osdSuppressed.running)
+            return;
+        const volume = kind === "volume";
+        Activities.flash({
+            kind: kind,
+            icon: kind,
+            level: volume ? Math.min(Audio.volume, 1) : Brightness.value,
+            muted: volume && Audio.muted,
+            timeout: Theme.island.osdTimeout
+        });
     }
 
     Timer {
@@ -226,11 +238,6 @@ Item {
             root.popupNotification = notification;
             popupTimer.restart();
         }
-    }
-
-    Timer {
-        id: osdTimer
-        interval: Theme.island.osdTimeout
     }
 
     // Levels arrive on startup and when the output device switches; those aren't
@@ -253,10 +260,10 @@ Item {
             osdSuppressed.restart();
         }
         function onVolumeChanged() {
-            root.showOsd("volume");
+            root.showLevel("volume");
         }
         function onMutedChanged() {
-            root.showOsd("volume");
+            root.showLevel("volume");
         }
     }
 
@@ -266,7 +273,7 @@ Item {
         // The first reading comes in before `available` turns true, so it doesn't count.
         function onValueChanged() {
             if (Brightness.available)
-                root.showOsd("brightness");
+                root.showLevel("brightness");
         }
     }
 
@@ -300,12 +307,12 @@ Item {
         onCloseRequested: root.popupNotification = null
     }
 
-    OsdContent {
+    FlashContent {
+        id: flash
         anchors.centerIn: parent
-        width: Theme.island.osdWidth
-        height: Theme.island.osdHeight
-        shown: root.mode === "osd"
-        kind: root.osdKind
+        width: implicitWidth
+        height: implicitHeight
+        shown: root.mode === "flash"
     }
 
     // Laid out at full size from the start, so the island's edges reveal it
