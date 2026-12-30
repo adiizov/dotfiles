@@ -29,6 +29,14 @@ hl.monitor({
     scale    = "auto",
 })
 
+-- Main monitor at its full 100 Hz (the "preferred" mode above picks 60 Hz).
+hl.monitor({
+    output   = "DP-3",
+    mode     = "2560x1440@100",
+    position = "0x0",
+    scale    = "1",
+})
+
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -36,8 +44,10 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "ghostty"
-local fileManager = "dolphin"
-local menu        = "hyprlauncher"
+local fileManager = "nemo"
+local browser     = "firefox"
+local telegram    = "Telegram"
+local launcher    = "qs ipc call launcher toggle" -- app launcher in the Quickshell island
 
 
 -------------------
@@ -119,7 +129,7 @@ hl.config({
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = "scrolling",
     },
 
     decoration = {
@@ -260,11 +270,14 @@ hl.config({
 
 hl.config({
     input = {
-        kb_layout  = "us",
+        kb_layout  = "us, ru",
         kb_variant = "",
         kb_model   = "",
-        kb_options = "",
+        kb_options = "grp:alt_shift_toggle",
         kb_rules   = "",
+
+        repeat_rate  = 25,
+        repeat_delay = 300,
 
         follow_mouse = 1,
 
@@ -272,6 +285,7 @@ hl.config({
 
         touchpad = {
             natural_scroll = false,
+            scroll_factor  = 0.2,
         },
     },
 })
@@ -294,30 +308,36 @@ hl.device({
 ---- KEYBINDINGS ----
 ---------------------
 
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+local mainMod   = "SUPER" -- Sets "Windows" key as main modifier
+local secondMod = "SUPER + SHIFT"
 
--- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind("ALT + D", hl.dsp.exec_cmd("qs ipc call launcher toggle")) -- app launcher in the Quickshell island
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call power toggle")) -- power menu in the Quickshell island
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))         -- lock screen (Quickshell)
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle")) -- wallpaper picker (Quickshell)
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call theme toggle"))     -- color theme panel (Quickshell)
-hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs ipc call settings toggle")) -- settings panel (Quickshell)
+-- Apps
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + T",      hl.dsp.exec_cmd(telegram))
+hl.bind(mainMod .. " + Space",  hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(launcher))
+hl.bind("ALT + D",              hl.dsp.exec_cmd(launcher))
+
+-- Windows
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + A", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+-- Session and Quickshell panels
+hl.bind(secondMod .. " + Q", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + Escape",   hl.dsp.exec_cmd("qs ipc call power toggle"))     -- power menu in the Quickshell island
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("qs ipc call lock lock"))        -- lock screen (Quickshell)
+hl.bind(mainMod .. " + comma",    hl.dsp.exec_cmd("qs ipc call settings toggle"))  -- settings panel (Quickshell)
+
+-- Move focus with mainMod + hjkl or arrows, move windows with mainMod + SHIFT
+for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right",
+                        left = "left", down = "down", up = "up", right = "right" }) do
+    hl.bind(mainMod .. " + " .. key,   hl.dsp.focus({ direction = dir }))
+    hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ direction = dir }))
+end
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
