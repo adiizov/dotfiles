@@ -8,6 +8,7 @@ import qs.modules.launcher
 import qs.modules.auth
 import qs.modules.calendar
 import qs.modules.timer
+import qs.modules.screenshot
 import qs.modules.power
 import qs.modules.settings
 import qs.modules.theme
@@ -21,6 +22,7 @@ import qs.modules.wallpaper
 // - "calendar":     a month calendar. Opened by clicking the clock in the expanded view.
 // - "timer":        the timer and stopwatch with a dial. From the control center, the expanded view
 //                   or `qs ipc call timer panel`.
+// - "screenshot":   the screenshot picker (area, window, screen). Print, or `qs ipc call screenshot panel`.
 // - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma, or the gear in the control center.
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
@@ -139,6 +141,8 @@ Item {
             return Theme.calendar.width;
         case "timer":
             return Theme.timer.width;
+        case "screenshot":
+            return Theme.screenshot.width;
         case "control":
             return Theme.island.panelWidth;
         default:
@@ -171,6 +175,8 @@ Item {
             return calendarPanel.implicitHeight;
         case "timer":
             return timerPanel.implicitHeight;
+        case "screenshot":
+            return screenshotPanel.implicitHeight;
         default:
             return controlCenter.implicitHeight;
         }
@@ -200,6 +206,8 @@ Item {
             return Theme.calendar.radius;
         case "timer":
             return Theme.timer.radius;
+        case "screenshot":
+            return Theme.screenshot.radius;
         default:
             return Math.min(height / 2, Theme.island.expandedRadius);
         }
@@ -431,6 +439,15 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Theme.settings.width
         shown: root.mode === "settings"
+        onCloseRequested: Panels.close()
+    }
+
+    ScreenshotPanel {
+        id: screenshotPanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.screenshot.width
+        shown: root.mode === "screenshot"
         onCloseRequested: Panels.close()
     }
 

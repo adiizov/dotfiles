@@ -86,7 +86,7 @@ Singleton {
         readonly property int osdTimeout: 1500 // how long a level stays after the last change
         readonly property int flashWidth: 260
         readonly property int flashMinWidth: 160 // a message is never narrower
-        readonly property int flashMaxWidth: 420
+        readonly property int flashMaxWidth: 560 // room for a screenshot's buttons
         readonly property int flashHeight: 56
         readonly property int flashTimeout: 2200
 
@@ -104,6 +104,13 @@ Singleton {
         readonly property int tileHeight: 56
         readonly property int sliderHeight: 40
         readonly property int maxHeight: 820 // past this the notification list scrolls
+    }
+
+    readonly property QtObject screenshot: QtObject {
+        readonly property int width: 460
+        readonly property int padding: 16
+        readonly property int radius: 28
+        readonly property int tileHeight: 86
     }
 
     readonly property QtObject timer: QtObject {

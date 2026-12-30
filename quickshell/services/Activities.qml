@@ -20,6 +20,7 @@ import Quickshell.Io
 //   critical  drawn in the critical color and stays until clicked (optional)
 //   timeout   ms before it goes away (optional, Theme.island.flashTimeout)
 //   action    function run when the flash is clicked (optional)
+//   buttons   [{ text, action }] shown on the right; each closes the flash (optional)
 //
 // Every island shows the same flash; it's passive and never takes the keyboard.
 // Scripts can flash a message too: qs ipc call island flash "Title" "Subtitle"
@@ -50,6 +51,14 @@ Singleton {
     // Runs the flash's action, if any, and closes it.
     function activate() {
         const action = current?.action;
+        dismiss();
+        if (action)
+            action();
+    }
+
+    // Runs one of the flash's buttons and closes it.
+    function press(index: int) {
+        const action = current?.buttons?.[index]?.action;
         dismiss();
         if (action)
             action();

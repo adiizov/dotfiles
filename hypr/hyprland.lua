@@ -377,6 +377,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- Silent (-s): the island shows the picture instead of a notification; click it to open.
 local screenshot = "hyprshot -s -o ~/Pictures/Screenshots"
 local afterShot  = " -- ~/.config/quickshell/scripts/island-screenshot.sh"
+hl.bind("Print", hl.dsp.exec_cmd("qs ipc call screenshot panel")) -- the island's screenshot picker
 hl.bind(mainMod .. " + SHIFT + P",        hl.dsp.exec_cmd(screenshot .. " -m output -m active" .. afterShot)) -- whole monitor under focus
 hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(screenshot .. " -m region" .. afterShot))           -- drag to select an area
 hl.bind(mainMod .. " + ALT + SHIFT + P",  hl.dsp.exec_cmd(screenshot .. " -m window" .. afterShot))           -- click a window

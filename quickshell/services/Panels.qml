@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 
 // Which full panel the island is showing, if any: "launcher", "power", "wallpaper", "theme",
-// "settings", "calendar", "timer" or "". Only one is open at a time; opening one replaces the other.
+// "settings", "calendar", "timer", "screenshot" or "". Only one is open at a time; opening one replaces the other.
 // Closing always closes completely (Escape, or a click outside the island), back to
 // the small pill, wherever the panel was opened from.
 //

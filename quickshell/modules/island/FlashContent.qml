@@ -24,9 +24,10 @@ Item {
     readonly property bool isLevel: (displayed?.level ?? -1) >= 0
     readonly property bool hasImage: (displayed?.image ?? "") !== ""
     readonly property bool critical: displayed?.critical ?? false
+    readonly property var buttons: displayed?.buttons ?? []
     readonly property color tone: critical ? Theme.colors.critical : Theme.colors.accent
 
-    implicitWidth: isLevel ? Theme.island.flashWidth : Math.min(Theme.island.flashMaxWidth, Math.max(Theme.island.flashMinWidth, Math.max(titleText.implicitWidth, subText.implicitWidth) + slot.width + (slot.width > 0 ? 12 : 0) + 2 * Theme.island.padding))
+    implicitWidth: isLevel ? Theme.island.flashWidth : Math.min(Theme.island.flashMaxWidth, Math.max(Theme.island.flashMinWidth, Math.max(titleText.implicitWidth, subText.implicitWidth) + slot.width + (slot.width > 0 ? 12 : 0) + 2 * Theme.island.padding + (buttonRow.visible ? buttonRow.implicitWidth + 12 : 0)))
     implicitHeight: isLevel ? Theme.island.osdHeight : (hasImage || (displayed?.subtitle ?? "") !== "" ? Theme.island.flashHeight : Theme.island.osdHeight)
 
     opacity: shown ? 1 : 0
@@ -178,7 +179,7 @@ Item {
         visible: !root.isLevel
         anchors.left: slot.right
         anchors.leftMargin: slot.width > 0 ? 12 : 0
-        anchors.right: parent.right
+        anchors.right: buttonRow.visible ? buttonRow.left : parent.right
         anchors.rightMargin: Theme.island.padding
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
@@ -203,6 +204,27 @@ Item {
             color: Theme.colors.subtext
             font.family: Theme.fonts.sans
             font.pixelSize: Theme.fonts.px(11)
+        }
+    }
+
+    Row {
+        id: buttonRow
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+        visible: !root.isLevel && root.buttons.length > 0
+        spacing: 4
+
+        Repeater {
+            model: root.buttons
+
+            TextButton {
+                required property var modelData
+                required property int index
+                height: 28
+                text: modelData.text
+                onClicked: Activities.press(index)
+            }
         }
     }
 }
