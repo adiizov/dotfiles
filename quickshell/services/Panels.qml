@@ -11,11 +11,11 @@ import Quickshell.Hyprland
 // the small pill, wherever the panel was opened from.
 //
 // Hyprland opens them through IPC (see hyprland.lua):
-//   qs ipc call launcher toggle   (Alt+D)
+//   qs ipc call launcher toggle   (Super+Space, Alt+D)
 //   qs ipc call power toggle      (Super+Escape)
-//   qs ipc call wallpaper toggle  (Super+W; the target lives in services/Wallpaper.qml)
-//   qs ipc call theme toggle      (Super+T; the target lives in services/ColorScheme.qml)
-//   qs ipc call settings toggle   (Super+Comma; the target lives in services/Settings.qml)
+//   qs ipc call wallpaper toggle  (from Settings, no key; the target lives in services/Wallpaper.qml)
+//   qs ipc call theme toggle      (from Settings, no key; the target lives in services/ColorScheme.qml)
+//   qs ipc call settings toggle   (Super+Comma, or the gear in the control center; the target lives in services/Settings.qml)
 Singleton {
     id: root
 

@@ -62,7 +62,6 @@ Item {
     Keys.onBacktabPressed: select(-1)
     Keys.onReturnPressed: run(tiles[selectedIndex])
     Keys.onEnterPressed: run(tiles[selectedIndex])
-    Keys.onEscapePressed: closeRequested()
 
     Row {
         id: row

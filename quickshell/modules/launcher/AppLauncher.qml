@@ -112,7 +112,6 @@ Item {
                 list.contentY = 0;
             }
 
-            Keys.onEscapePressed: root.closeRequested()
             Keys.onDownPressed: root.select(root.selectedIndex + 1)
             Keys.onUpPressed: root.select(root.selectedIndex - 1)
             Keys.onTabPressed: root.select(root.selectedIndex + 1)

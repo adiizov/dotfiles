@@ -30,8 +30,9 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:island"
     WlrLayershell.layer: WlrLayer.Top
-    // The modes driven from the keyboard.
-    readonly property bool wantsKeyboard: ["launcher", "power", "wallpaper", "theme", "settings", "auth"].includes(island.mode)
+    // Whatever was opened on purpose takes the keyboard, so Escape reaches the island
+    // and not the window underneath.
+    readonly property bool wantsKeyboard: island.opened
 
     // Take the keyboard only while there's something to type into.
     WlrLayershell.keyboardFocus: wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -46,12 +47,8 @@ PanelWindow {
         // Dropping the grab ourselves on a mode change isn't a click outside.
         property bool resetting: false
         onCleared: {
-            if (resetting)
-                return;
-            if (island.mode === "auth")
-                Polkit.cancel();
-            else
-                Panels.close();
+            if (!resetting)
+                island.close();
         }
     }
 
@@ -108,6 +105,14 @@ PanelWindow {
             blur: 18
             offset.y: 3
             color: Theme.colors.shadow
+        }
+
+        // One Escape for every mode: closes the island, whichever panel or page is open.
+        // A shortcut is seen before any focused item's own key handling.
+        Shortcut {
+            sequence: "Escape"
+            enabled: root.wantsKeyboard
+            onActivated: island.close()
         }
 
         Island {

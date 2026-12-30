@@ -142,7 +142,6 @@ Item {
 
                 Keys.onReturnPressed: root.authenticate()
                 Keys.onEnterPressed: root.authenticate()
-                Keys.onEscapePressed: Polkit.cancel()
 
                 Text {
                     anchors.fill: parent

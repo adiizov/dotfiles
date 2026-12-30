@@ -7,7 +7,7 @@ import qs.services
 // Wallpaper picker: a grid of everything in ~/Pictures/Wallpapers, images and videos.
 // Arrows move, Enter or a click applies (the picker stays open to try others),
 // Escape closes.
-// Colors are picked separately, in the theme panel (Super+T).
+// Colors are picked separately, in the theme panel (Settings → Theme).
 Item {
     id: root
 
@@ -100,7 +100,6 @@ Item {
             }
         }
 
-        Keys.onEscapePressed: root.closeRequested()
         Keys.onReturnPressed: Wallpaper.set(files.get(currentIndex, "filePath"))
         Keys.onEnterPressed: Wallpaper.set(files.get(currentIndex, "filePath"))
     }

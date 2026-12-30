@@ -3,7 +3,7 @@ import qs.config
 import qs.components
 import qs.services
 
-// Settings panel (Super+Comma): the collapsed pill's height, the base font size, and
+// Settings panel (Super+Comma, or the gear in the control center): the collapsed pill's height, the base font size, and
 // shortcuts to the theme and wallpaper panels.
 //
 // Up/Down (or Tab) move between rows, Left/Right change a slider, Enter opens a link,
@@ -53,7 +53,6 @@ Item {
         id: keys
         focus: true
 
-        Keys.onEscapePressed: root.closeRequested()
         Keys.onReturnPressed: root.activate()
         Keys.onEnterPressed: root.activate()
         Keys.onUpPressed: root.selectedIndex = (root.selectedIndex + root.rowCount - 1) % root.rowCount

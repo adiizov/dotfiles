@@ -32,7 +32,7 @@ Singleton {
         Quickshell.execDetached(["systemctl", "suspend"]);
     }
 
-    // Same as Super+M in hyprland.lua: hyprshutdown closes apps gracefully when it's installed.
+    // Same as Super+Shift+Q in hyprland.lua: hyprshutdown closes apps gracefully when it's installed.
     function logOut() {
         Quickshell.execDetached(["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"]);
     }

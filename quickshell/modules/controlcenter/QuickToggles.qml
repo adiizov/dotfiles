@@ -8,6 +8,11 @@ import qs.components.icons
 // The tile grid: network, audio output and dark mode on top; Bluetooth, Peace and Night
 // Light below.
 GridLayout {
+    id: root
+
+    // The audio tile opens the device page instead of switching on its own.
+    signal audioRequested
+
     columns: 3
     rowSpacing: Theme.controlCenter.spacing
     columnSpacing: Theme.controlCenter.spacing
@@ -38,7 +43,7 @@ GridLayout {
         title: "Audio"
         subtitle: Audio.sinkName
         active: !Audio.muted
-        onClicked: Audio.nextSink()
+        onClicked: root.audioRequested()
 
         SpeakerIcon {
             volume: Audio.volume

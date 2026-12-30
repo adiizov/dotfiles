@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Volume, mute and choice of the output device.
+// Volume, mute and choice of the output and input devices.
 Singleton {
     id: root
 
@@ -14,8 +14,30 @@ Singleton {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property string sinkName: sink?.description || sink?.nickname || "No output"
 
-    // Real output devices only, not per-app streams.
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property real sourceVolume: source?.audio?.volume ?? 0
+    readonly property bool sourceMuted: source?.audio?.muted ?? false
+
+    // Real devices only, not per-app streams.
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio)
+
+    function deviceName(node: PwNode): string {
+        return node?.description || node?.nickname || node?.name || "Unknown device";
+    }
+
+    function setSink(node: PwNode) {
+        Pipewire.preferredDefaultAudioSink = node;
+    }
+
+    function setSource(node: PwNode) {
+        Pipewire.preferredDefaultAudioSource = node;
+    }
+
+    function setSourceVolume(value: real) {
+        if (source?.audio)
+            source.audio.volume = Math.max(0, Math.min(1, value));
+    }
 
     function setVolume(value: real) {
         if (sink?.audio)
@@ -41,6 +63,6 @@ Singleton {
 
     // Pipewire only fills in a node's audio properties while something tracks it.
     PwObjectTracker {
-        objects: [root.sink]
+        objects: [root.sink, root.source]
     }
 }

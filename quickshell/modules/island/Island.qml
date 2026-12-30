@@ -14,9 +14,9 @@ import qs.modules.wallpaper
 // The island: one surface that morphs between eleven modes.
 //
 // - "power":        lock, suspend, log out, reboot, power off. Opened with Super+Escape.
-// - "wallpaper":    the wallpaper picker. Opened with Super+W.
-// - "theme":        the color theme panel. Opened with Super+T.
-// - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma.
+// - "wallpaper":    the wallpaper picker. Opened from Settings.
+// - "theme":        the color theme panel. Opened from Settings.
+// - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma, or the gear in the control center.
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
 // - "collapsed":    the compact clock pill.
@@ -25,6 +25,10 @@ import qs.modules.wallpaper
 // - "expanded":  media, clock and status. Hover opens it; leaving closes it once the
 //                pointer is a little past its edge and a short grace period has passed. Clicking empty space pins it open; clicking again unpins.
 // - "control":   the control center. Opened from the status pill, closed with its back arrow.
+//
+// Anything opened on purpose (a panel, the control center, a password prompt) is `opened`:
+// it takes the keyboard, and Escape or a click outside closes it through `close()`
+// (see IslandWindow). New panels get this for free; they don't handle Escape themselves.
 //
 // Buttons are MouseAreas stacked above the background, so they take their own clicks
 // and never toggle the pin.
@@ -45,6 +49,19 @@ Item {
 
     // The panel (launcher or power menu) open on this monitor, or "".
     readonly property string panel: Panels.screenName === "" || Panels.screenName === screenName ? Panels.current : ""
+
+    // Something opened on purpose is showing, rather than the pill, a hover or a popup.
+    readonly property bool opened: Polkit.active || panel !== "" || controlCenterOpen
+
+    // Closes whatever is open, back to the pill. A password prompt is cancelled, so
+    // nothing is left half-approved.
+    function close() {
+        if (Polkit.active)
+            Polkit.cancel();
+        if (panel !== "")
+            Panels.close();
+        controlCenterOpen = false;
+    }
 
     readonly property string mode: {
         if (Polkit.active)

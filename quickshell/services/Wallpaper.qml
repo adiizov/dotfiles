@@ -161,7 +161,7 @@ Singleton {
     }
 
     // `qs ipc call wallpaper set /path/to/file` sets a wallpaper from a script;
-    // toggle/open/close show the picker in the island (Super+W).
+    // toggle/open/close show the picker in the island (from Settings; no key of its own).
     IpcHandler {
         target: "wallpaper"
 

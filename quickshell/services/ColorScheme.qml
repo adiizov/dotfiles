@@ -200,7 +200,7 @@ Singleton {
 
     // `qs ipc call theme set <mode>` picks the current appearance's theme from a script;
     // `qs ipc call theme appearance dark|light|toggle` switches the appearance;
-    // toggle/open/close show the theme panel in the island (Super+T).
+    // toggle/open/close show the theme panel in the island (from Settings; no key of its own).
     IpcHandler {
         target: "theme"
 

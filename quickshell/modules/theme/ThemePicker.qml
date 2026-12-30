@@ -3,7 +3,7 @@ import qs.config
 import qs.components
 import qs.services
 
-// Theme panel (Super+T): one grid of every color theme, the styles made from the
+// Theme panel (Settings → Theme): one grid of every color theme, the styles made from the
 // current wallpaper first, then the fixed themes. It scrolls past three rows.
 //
 // Dark and light each have their own list: the wallpaper styles, then that appearance's
@@ -96,7 +96,7 @@ Item {
         anchors.top: parent.top
         anchors.margins: Theme.themes.padding
         title: "Theme"
-        note: Wallpaper.stillPath === "" ? "pick a wallpaper for its styles (Super+W)" : ""
+        note: Wallpaper.stillPath === "" ? "pick a wallpaper for its styles (Settings → Wallpaper)" : ""
 
         TextButton {
             text: "Dark"
@@ -141,7 +141,6 @@ Item {
             onClicked: root.select(index)
         }
 
-        Keys.onEscapePressed: root.closeRequested()
         Keys.onReturnPressed: root.closeRequested()
         Keys.onEnterPressed: root.closeRequested()
         Keys.onLeftPressed: root.select(currentIndex - 1)
