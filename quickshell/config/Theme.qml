@@ -114,10 +114,9 @@ Singleton {
     }
 
     readonly property QtObject timer: QtObject {
-        readonly property int width: 320
+        readonly property int width: 400
         readonly property int padding: 16
         readonly property int radius: 28
-        readonly property int dial: 180
     }
 
     readonly property QtObject calendar: QtObject {

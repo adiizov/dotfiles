@@ -3,11 +3,12 @@ import qs.config
 import qs.services
 import qs.components
 
-// The timer panel: a dial and Start. Idle, the ring shows the minutes set (a full ring is
-// an hour); scroll on it or press Up/Down to change them, or pick a preset. Running, it
-// shows the time left (a stopwatch sweeps once a minute) and Start becomes Stop.
+// The timer panel: big digits between − and +, and a round Start/Stop button.
+// Idle, − and + (or scroll, or Up/Down) set the minutes, and the presets pick common
+// ones; running, they add or take off a minute and a thin line shows what's left.
 // Enter starts or stops, Escape closes. Opened from the control center, from the timer
-// in the expanded island, or with `qs ipc call timer panel`.
+// in the expanded island, or with `qs ipc call timer panel`. Once running, the pill shows
+// a small ring with the time.
 Item {
     id: root
 
@@ -19,7 +20,9 @@ Item {
     readonly property bool running: Countdown.running
 
     function nudge(delta: int) {
-        if (!running)
+        if (running)
+            Countdown.extend(delta);
+        else
             Countdown.preset = Math.max(1, Math.min(180, Countdown.preset + delta));
     }
 
@@ -66,74 +69,99 @@ Item {
 
         PanelHeader {
             width: parent.width
-            title: "Timer"
+            title: Countdown.running && Countdown.stopwatch ? "Stopwatch" : "Timer"
         }
 
-        // --- Dial ---
+        // − 25:00 +   (▶)
+        Item {
+            width: parent.width
+            height: 56
 
-        MouseArea {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Theme.timer.dial
-            height: Theme.timer.dial
-            onWheel: wheel => root.nudge(wheel.angleDelta.y > 0 ? 1 : -1)
+            TimerButton {
+                id: minus
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
+                glyph: "󰍴"
+                enabled: !(root.running && Countdown.stopwatch)
+                opacity: enabled ? 1 : 0.3
+                onClicked: root.nudge(-1)
+            }
 
-            ProgressRing {
-                anchors.fill: parent
-                lineWidth: 8
-                color: Theme.colors.warning
-                value: {
-                    if (!root.running)
-                        return Math.min(1, Countdown.preset / 60);
-                    if (Countdown.stopwatch)
-                        return (Countdown.seconds % 60) / 60;
-                    return 1 - Countdown.progress;
+            MouseArea {
+                anchors.left: minus.right
+                anchors.right: plus.left
+                anchors.verticalCenter: parent.verticalCenter
+                height: parent.height
+                onWheel: wheel => root.nudge(wheel.angleDelta.y > 0 ? 1 : -1)
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.running ? Countdown.label : Countdown.format(Countdown.preset * 60)
+                    color: root.running ? Theme.colors.warning : Theme.colors.text
+                    font.family: Theme.fonts.mono
+                    font.pixelSize: Theme.fonts.px(38)
+                    font.weight: Font.Medium
                 }
+            }
 
-                Behavior on value {
-                    enabled: !root.running
-                    MotionAnimation {
-                        duration: Theme.motion.fast
+            TimerButton {
+                id: plus
+                anchors.right: go.left
+                anchors.rightMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                glyph: "󰐕"
+                enabled: minus.enabled
+                opacity: minus.opacity
+                onClicked: root.nudge(1)
+            }
+
+            TimerButton {
+                id: go
+                anchors.right: parent.right
+                anchors.rightMargin: 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: 48
+                height: 48
+                filled: true
+                glyph: root.running ? "󰓛" : "󰐊"
+                onClicked: root.startOrStop()
+            }
+        }
+
+        // What's left of a running timer.
+        Rectangle {
+            width: parent.width
+            height: 4
+            radius: 2
+            color: Theme.colors.track
+            visible: root.running && !Countdown.stopwatch
+
+            Rectangle {
+                width: parent.width * (1 - Countdown.progress)
+                height: parent.height
+                radius: parent.radius
+                color: Theme.colors.warning
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 250
                     }
                 }
             }
-
-            Column {
-                anchors.centerIn: parent
-                spacing: 2
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.running ? Countdown.label : Countdown.format(Countdown.preset * 60)
-                    color: Theme.colors.text
-                    font.family: Theme.fonts.mono
-                    font.pixelSize: Theme.fonts.px(32)
-                    font.weight: Font.Medium
-                }
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: !root.running ? "scroll to set" : Countdown.stopwatch ? "stopwatch" : `of ${Countdown.minutes} min`
-                    color: Theme.colors.subtext
-                    font.family: Theme.fonts.sans
-                    font.pixelSize: Theme.fonts.px(11)
-                }
-            }
         }
-
-        // --- Presets ---
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 6
-            opacity: root.running ? 0.4 : 1
-            enabled: !root.running
+            visible: !root.running
 
             Repeater {
                 model: root.presets
 
                 TextButton {
                     required property int modelData
-                    text: modelData
+                    text: modelData + " min"
                     primary: Countdown.preset === modelData
                     onClicked: Countdown.preset = modelData
                 }
@@ -143,15 +171,6 @@ Item {
                 text: "Stopwatch"
                 onClicked: Countdown.startStopwatch()
             }
-        }
-
-        TextButton {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 140
-            height: 36
-            primary: true
-            text: root.running ? "Stop" : "Start"
-            onClicked: root.startOrStop()
         }
     }
 }

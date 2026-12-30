@@ -49,6 +49,15 @@ Singleton {
         running = true;
     }
 
+    // Adds (or takes off) minutes from a running timer, never below a minute left.
+    function extend(mins: int) {
+        if (!running || stopwatch)
+            return;
+        const end = Math.max(Date.now() + 60000, endsAt + mins * 60000);
+        minutes = Math.max(1, minutes + Math.round((end - endsAt) / 60000));
+        endsAt = end;
+    }
+
     function stop() {
         running = false;
     }
