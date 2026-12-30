@@ -5,11 +5,15 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services
 import qs.config
+import qs.components
 
 // A transparent layer-shell surface at the top of one screen.
 // It is sized for the island's largest state and never resizes; the island morphs inside it.
 // Input and hover use a still rectangle of the island's target size (`hitArea`), so clicks
 // anywhere else reach the windows below.
+// Over a real fullscreen window (a game, a video) the resting pill slides up out of sight;
+// pushing the pointer against the top edge brings it back, and so does anything that
+// needs you (a notification, a flash, a panel).
 PanelWindow {
     id: root
 
@@ -29,7 +33,9 @@ PanelWindow {
     exclusiveZone: Theme.island.topMargin + Theme.island.collapsedHeight
 
     WlrLayershell.namespace: "quickshell:island"
-    WlrLayershell.layer: WlrLayer.Top
+    // Over a fullscreen window the Top layer is hidden, so the island moves up to Overlay
+    // there; that's how a notification still reaches you during a game or a video.
+    WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
     // Whatever was opened on purpose takes the keyboard, so Escape reaches the island
     // and not the window underneath.
     readonly property bool wantsKeyboard: island.opened
@@ -58,6 +64,13 @@ PanelWindow {
         onTriggered: grab.active = true
     }
 
+    // Opening the notification reply field doesn't change the mode, but it does want
+    // the keyboard, and with it the click-outside grab.
+    onWantsKeyboardChanged: {
+        if (wantsKeyboard)
+            grabDelay.restart();
+    }
+
     Connections {
         target: island
         function onModeChanged() {
@@ -69,8 +82,53 @@ PanelWindow {
         }
     }
 
+    // Whether a window on this monitor's workspace is truly fullscreen (not just maximized,
+    // which keeps the island's reserved strip).
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
+    readonly property bool fullscreen: (monitor?.activeWorkspace?.hasFullscreen ?? false) && monitor.activeWorkspace.toplevels.values.some(t => t.lastIpcObject?.fullscreen === 2)
+    property bool peeking: false
+    readonly property bool tucked: fullscreen && island.mode === "collapsed" && !peeking
+
+    // Toplevels' fullscreen state only refreshes on request.
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (["fullscreen", "workspacev2", "activewindowv2", "closewindow", "movewindowv2"].includes(event.name))
+                Hyprland.refreshToplevels();
+        }
+    }
+
     mask: Region {
         item: hitArea
+
+        Region {
+            item: peekStrip
+        }
+    }
+
+    // A thin strip at the top edge that brings a tucked island back.
+    Item {
+        id: peekStrip
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.tucked ? Theme.island.collapsedWidth * 2 : 0
+        height: root.tucked ? 2 : 0
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered)
+                    root.peeking = true;
+            }
+        }
+    }
+
+    // Stays out until the pointer leaves the island again.
+    Connections {
+        target: island
+        function onHoveredChanged() {
+            if (!island.hovered)
+                root.peeking = false;
+        }
     }
 
     // Where the island is headed: the target size of its mode, at its place, without the
@@ -84,9 +142,13 @@ PanelWindow {
         readonly property int slack: island.mode === "expanded" ? Theme.island.hoverSlack : 0
 
         anchors.top: parent.top
-        anchors.topMargin: Theme.island.topMargin
+        anchors.topMargin: root.tucked ? -(Theme.island.collapsedHeight + root.shadowRoom) : Theme.island.topMargin
         anchors.horizontalCenter: parent.horizontalCenter
         width: island.targetWidth + 2 * slack
+
+        Behavior on anchors.topMargin {
+            MotionAnimation {}
+        }
         height: island.targetHeight + slack
 
         HoverHandler {

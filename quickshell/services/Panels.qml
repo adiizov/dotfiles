@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 
 // Which full panel the island is showing, if any: "launcher", "power", "wallpaper", "theme",
-// "settings" or "". Only one is open at a time; opening one replaces the other.
+// "settings", "calendar" or "". Only one is open at a time; opening one replaces the other.
 // Closing always closes completely (Escape, or a click outside the island), back to
 // the small pill, wherever the panel was opened from.
 //
@@ -15,6 +15,7 @@ import Quickshell.Hyprland
 //   qs ipc call power toggle      (Super+Escape)
 //   qs ipc call wallpaper toggle  (from Settings, no key; the target lives in services/Wallpaper.qml)
 //   qs ipc call theme toggle      (from Settings, no key; the target lives in services/ColorScheme.qml)
+//   qs ipc call calendar toggle   (or a click on the clock in the expanded island)
 //   qs ipc call settings toggle   (Super+Comma, or the gear in the control center; the target lives in services/Settings.qml)
 Singleton {
     id: root
@@ -71,6 +72,14 @@ Singleton {
         }
         function close(): void {
             root.close();
+        }
+    }
+
+    IpcHandler {
+        target: "calendar"
+
+        function toggle(): void {
+            root.toggle("calendar");
         }
     }
 }

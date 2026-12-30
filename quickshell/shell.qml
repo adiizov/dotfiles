@@ -20,5 +20,5 @@ ShellRoot {
 
     // Services nothing on screen reads until they have news, created up front so their
     // IPC targets and Hyprland events work from the start.
-    Component.onCompleted: [Keyboard, Privacy, Screenshot, Countdown]
+    Component.onCompleted: [Keyboard, Privacy, Screenshot, Countdown, BluetoothStatus]
 }

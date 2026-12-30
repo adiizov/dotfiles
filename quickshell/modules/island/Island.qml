@@ -6,6 +6,7 @@ import qs.components
 import qs.modules.controlcenter
 import qs.modules.launcher
 import qs.modules.auth
+import qs.modules.calendar
 import qs.modules.power
 import qs.modules.settings
 import qs.modules.theme
@@ -16,6 +17,7 @@ import qs.modules.wallpaper
 // - "power":        lock, suspend, log out, reboot, power off. Opened with Super+Escape.
 // - "wallpaper":    the wallpaper picker. Opened from Settings.
 // - "theme":        the color theme panel. Opened from Settings.
+// - "calendar":     a month calendar. Opened by clicking the clock in the expanded view.
 // - "settings":     bar height, font size, and links to the theme and wallpaper panels. Super+Comma, or the gear in the control center.
 // - "auth":         a password prompt when the system asks for elevated rights.
 // - "launcher":     the app launcher. Opened with Alt+D on the focused monitor.
@@ -92,7 +94,7 @@ Item {
         if (Polkit.active)
             return "auth";
         if (panel !== "")
-            return panel; // "launcher", "power", "wallpaper", "theme" or "settings"
+            return panel; // "launcher", "power", "wallpaper", "theme", "settings" or "calendar"
         if (controlCenterOpen)
             return "control";
         if (popupNotification)
@@ -130,6 +132,8 @@ Item {
             return Theme.themes.width;
         case "settings":
             return Theme.settings.width;
+        case "calendar":
+            return Theme.calendar.width;
         case "control":
             return Theme.island.panelWidth;
         default:
@@ -158,6 +162,8 @@ Item {
             return themePicker.implicitHeight;
         case "settings":
             return settingsPanel.implicitHeight;
+        case "calendar":
+            return calendarPanel.implicitHeight;
         default:
             return controlCenter.implicitHeight;
         }
@@ -183,6 +189,8 @@ Item {
             return Theme.themes.radius;
         case "settings":
             return Theme.settings.radius;
+        case "calendar":
+            return Theme.calendar.radius;
         default:
             return Math.min(height / 2, Theme.island.expandedRadius);
         }
@@ -414,6 +422,15 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Theme.settings.width
         shown: root.mode === "settings"
+        onCloseRequested: Panels.close()
+    }
+
+    CalendarPanel {
+        id: calendarPanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Theme.calendar.width
+        shown: root.mode === "calendar"
         onCloseRequested: Panels.close()
     }
 
