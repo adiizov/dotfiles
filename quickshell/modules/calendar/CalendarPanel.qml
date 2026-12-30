@@ -1,7 +1,6 @@
 import QtQuick
 import qs.config
 import qs.components
-import qs.components.icons
 
 // A month calendar, opened by clicking the clock in the expanded island (or
 // `qs ipc call calendar toggle`). Weeks start on Monday; today is filled with the accent.
@@ -74,15 +73,21 @@ Item {
             size: 30
             onClicked: root.shift(-1)
 
-            ArrowIcon {}
+            Text {
+                text: "‹"
+                color: Theme.colors.text
+                font.pixelSize: 22
+            }
         }
 
         IconButton {
             size: 30
             onClicked: root.shift(1)
 
-            ArrowIcon {
-                rotation: 180
+            Text {
+                text: "›"
+                color: Theme.colors.text
+                font.pixelSize: 22
             }
         }
     }
@@ -91,6 +96,7 @@ Item {
     MouseArea {
         anchors.left: header.left
         anchors.verticalCenter: header.verticalCenter
+        anchors.leftMargin: 40 // past the back arrow
         width: 200
         height: header.height
         cursorShape: Qt.PointingHandCursor

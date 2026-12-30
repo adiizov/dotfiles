@@ -15,6 +15,7 @@ import Quickshell.Hyprland
 //   qs ipc call power toggle      (Super+Escape)
 //   qs ipc call wallpaper toggle  (from Settings, no key; the target lives in services/Wallpaper.qml)
 //   qs ipc call theme toggle      (from Settings, no key; the target lives in services/ColorScheme.qml)
+//   qs ipc call panel back        (the arrow in each panel's header)
 //   qs ipc call calendar toggle   (or a click on the clock in the expanded island)
 //   qs ipc call settings toggle   (Super+Comma, or the gear in the control center; the target lives in services/Settings.qml)
 Singleton {
@@ -37,6 +38,23 @@ Singleton {
 
     function close() {
         current = "";
+    }
+
+    // Asks the island on `screen` to open its control center (Settings' back arrow).
+    signal controlCenterRequested(string screen)
+
+    // One step back, for the arrow in every panel's header: Theme and Wallpaper go back
+    // to Settings, Settings to the control center, anything else closes.
+    function back() {
+        if (current === "theme" || current === "wallpaper") {
+            replace("settings");
+        } else if (current === "settings") {
+            const screen = screenName;
+            close();
+            controlCenterRequested(screen);
+        } else {
+            close();
+        }
     }
 
     function toggle(panel: string) {
@@ -80,6 +98,15 @@ Singleton {
 
         function toggle(): void {
             root.toggle("calendar");
+        }
+    }
+
+    // One step back from whatever panel is open, like its header's arrow.
+    IpcHandler {
+        target: "panel"
+
+        function back(): void {
+            root.back();
         }
     }
 }

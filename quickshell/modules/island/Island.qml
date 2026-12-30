@@ -199,11 +199,11 @@ Item {
     clip: true
 
     Behavior on implicitWidth {
-        SpringMotion {}
+        MotionAnimation {}
     }
 
     Behavior on implicitHeight {
-        SpringMotion {}
+        MotionAnimation {}
     }
 
     // Whether the pointer is over the island. Set by IslandWindow, which tracks it on a
@@ -432,6 +432,15 @@ Item {
         width: Theme.calendar.width
         shown: root.mode === "calendar"
         onCloseRequested: Panels.close()
+    }
+
+    Connections {
+        target: Panels
+
+        function onControlCenterRequested(screen: string) {
+            if (screen === "" || screen === root.screenName)
+                root.controlCenterOpen = true;
+        }
     }
 
     // A panel replaces the control center rather than stacking over it. Closing one

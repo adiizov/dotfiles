@@ -192,8 +192,5 @@ Singleton {
         readonly property list<real> curve: [0.16, 1, 0.3, 1, 1, 1]
         readonly property int duration: 420
         readonly property int fast: 200
-        // The island's outline (components/SpringMotion.qml): a little overshoot, then settles.
-        readonly property real spring: 3.2
-        readonly property real damping: 0.28
     }
 }
