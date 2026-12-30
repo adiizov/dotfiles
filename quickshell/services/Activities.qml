@@ -80,5 +80,8 @@ Singleton {
                 subtitle: subtitle
             });
         }
+        function dismiss(): void {
+            root.dismiss();
+        }
     }
 }

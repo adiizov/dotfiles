@@ -24,9 +24,8 @@ Singleton {
         property color accentText: scheme.accentText // text and icons drawn on top of accent
         property color critical: scheme.critical
         readonly property color shadow: "#73000000"
-        // Privacy marks, like the iPhone's: orange while the mic records, green for the screen.
+        // The mic-in-use mark, orange like the iPhone's. (Screen sharing uses `critical`.)
         readonly property color warning: "#ff9f0a"
-        readonly property color live: "#30d158"
 
         Behavior on island { ColorAnimation { duration: Theme.motion.duration } }
         Behavior on surface { ColorAnimation { duration: Theme.motion.duration } }
@@ -86,6 +85,7 @@ Singleton {
         readonly property int osdHeight: 40
         readonly property int osdTimeout: 1500 // how long a level stays after the last change
         readonly property int flashWidth: 260
+        readonly property int flashMinWidth: 160 // a message is never narrower
         readonly property int flashMaxWidth: 420
         readonly property int flashHeight: 56
         readonly property int flashTimeout: 2200

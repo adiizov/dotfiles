@@ -373,11 +373,13 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
--- Screenshots (requires hyprshot): saved to ~/Pictures/Screenshots and copied to the clipboard
-local screenshot = "hyprshot -o ~/Pictures/Screenshots"
-hl.bind(mainMod .. " + SHIFT + P",        hl.dsp.exec_cmd(screenshot .. " -m output -m active")) -- whole monitor under focus
-hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(screenshot .. " -m region"))           -- drag to select an area
-hl.bind(mainMod .. " + ALT + SHIFT + P",  hl.dsp.exec_cmd(screenshot .. " -m window"))           -- click a window
+-- Screenshots (requires hyprshot): saved to ~/Pictures/Screenshots and copied to the clipboard.
+-- Silent (-s): the island shows the picture instead of a notification; click it to open.
+local screenshot = "hyprshot -s -o ~/Pictures/Screenshots"
+local afterShot  = " -- ~/.config/quickshell/scripts/island-screenshot.sh"
+hl.bind(mainMod .. " + SHIFT + P",        hl.dsp.exec_cmd(screenshot .. " -m output -m active" .. afterShot)) -- whole monitor under focus
+hl.bind(mainMod .. " + CTRL + SHIFT + P", hl.dsp.exec_cmd(screenshot .. " -m region" .. afterShot))           -- drag to select an area
+hl.bind(mainMod .. " + ALT + SHIFT + P",  hl.dsp.exec_cmd(screenshot .. " -m window" .. afterShot))           -- click a window
 
 
 --------------------------------

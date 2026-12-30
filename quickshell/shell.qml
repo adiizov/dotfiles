@@ -2,6 +2,7 @@
 
 import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.island
 import qs.modules.lock
 import qs.modules.wallpaper
@@ -16,4 +17,8 @@ ShellRoot {
 
     Background {}
     LockScreen {}
+
+    // Services nothing on screen reads until they have news, created up front so their
+    // IPC targets and Hyprland events work from the start.
+    Component.onCompleted: [Keyboard, Privacy, Screenshot, Countdown]
 }

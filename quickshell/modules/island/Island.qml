@@ -319,7 +319,7 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: Theme.colors.island
-        borderWidth: root.mode === "notification" && popup.critical ? 1 : 0
+        borderWidth: (root.mode === "notification" && popup.critical) || (root.mode === "flash" && flash.critical) ? 1 : 0
         borderColor: Theme.colors.critical
     }
 

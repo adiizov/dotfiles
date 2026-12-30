@@ -5,7 +5,7 @@ import qs.components
 import qs.components.icons
 
 // The control center, shown inside the island when it opens all the way:
-// header (with a settings button), quick toggles (the Audio tile opens the device page), volume and brightness, the media card and notifications.
+// header (with a settings button), quick toggles (the Audio tile opens the device page), volume and brightness, the timer, the media card and notifications.
 Item {
     id: root
 
@@ -110,6 +110,10 @@ Item {
                 level: Brightness.value
                 color: Theme.colors.accentText
             }
+        }
+
+        TimerCard {
+            width: parent.width
         }
 
         MediaCard {

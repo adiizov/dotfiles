@@ -26,7 +26,7 @@ Item {
     readonly property bool critical: displayed?.critical ?? false
     readonly property color tone: critical ? Theme.colors.critical : Theme.colors.accent
 
-    implicitWidth: isLevel ? Theme.island.flashWidth : Math.min(Theme.island.flashMaxWidth, Math.max(Theme.island.flashWidth, Math.max(titleText.implicitWidth, subText.implicitWidth) + slot.width + (slot.width > 0 ? 12 : 0) + 2 * Theme.island.padding))
+    implicitWidth: isLevel ? Theme.island.flashWidth : Math.min(Theme.island.flashMaxWidth, Math.max(Theme.island.flashMinWidth, Math.max(titleText.implicitWidth, subText.implicitWidth) + slot.width + (slot.width > 0 ? 12 : 0) + 2 * Theme.island.padding))
     implicitHeight: isLevel ? Theme.island.osdHeight : (hasImage || (displayed?.subtitle ?? "") !== "" ? Theme.island.flashHeight : Theme.island.osdHeight)
 
     opacity: shown ? 1 : 0
