@@ -94,6 +94,7 @@ Singleton {
         readonly property int popupWidth: 420
         readonly property int popupTimeout: 5000
         readonly property int popupCriticalTimeout: 10000
+        readonly property int swipeDistance: 80 // a sideways drag past this dismisses it
     }
 
     readonly property QtObject controlCenter: QtObject {

@@ -22,7 +22,8 @@ import qs.modules.wallpaper
 // - "collapsed":    the compact clock pill.
 // - "flash":        a live activity (services/Activities.qml): the volume or brightness bar,
 //                   the keyboard layout, a screenshot, a timer going off and so on.
-// - "notification": a new notification. Hovering pauses its countdown. Silenced in Peace mode.
+// - "notification": new notifications, one at a time in the order they came. Hovering pauses
+//                   the countdown. Silenced in Peace mode.
 // - "expanded":  media, clock and status. Hover opens it; leaving closes it once the
 //                pointer is a little past its edge and a short grace period has passed. Clicking empty space pins it open; clicking again unpins.
 // - "control":   the control center. Opened from the status pill, closed with its back arrow.
@@ -45,13 +46,15 @@ Item {
     // pointer leaves, so the next hover opens it as usual.
     property bool hoverSuppressed: false
     property bool controlCenterOpen: false
-    property Notification popupNotification // the notification being popped up, if any
+    // Notifications waiting to pop up, oldest first; the first one is on screen.
+    property list<Notification> popupQueue: []
+    readonly property Notification popupNotification: popupQueue.length > 0 ? popupQueue[0] : null
 
     // The panel (launcher or power menu) open on this monitor, or "".
     readonly property string panel: Panels.screenName === "" || Panels.screenName === screenName ? Panels.current : ""
 
     // Something opened on purpose is showing, rather than the pill, a hover or a popup.
-    readonly property bool opened: Polkit.active || panel !== "" || controlCenterOpen
+    readonly property bool opened: Polkit.active || panel !== "" || controlCenterOpen || (mode === "notification" && popup.replying)
 
     // Closes whatever is open, back to the pill. A password prompt is cancelled, so
     // nothing is left half-approved.
@@ -61,6 +64,28 @@ Item {
         if (panel !== "")
             Panels.close();
         controlCenterOpen = false;
+        if (popup.replying)
+            nextPopup();
+    }
+
+    // Moves on to the next waiting notification, or closes the pop-up.
+    function nextPopup() {
+        popupQueue = popupQueue.slice(1);
+        startPopup();
+    }
+
+    function startPopup() {
+        const head = popupNotification;
+        if (!head) {
+            popupTimer.stop();
+            return;
+        }
+        const critical = head.urgency === NotificationUrgency.Critical;
+        popupTimer.interval = critical ? Theme.island.popupCriticalTimeout : Theme.island.popupTimeout;
+        if (hovered)
+            popupTimer.stop(); // it starts once the pointer leaves
+        else
+            popupTimer.restart();
     }
 
     readonly property string mode: {
@@ -194,7 +219,7 @@ Item {
         }
 
         // Hold a pop-up still while the pointer is on it.
-        if (root.popupNotification) {
+        if (root.popupNotification && !popup.replying) {
             if (hovered)
                 popupTimer.stop();
             else
@@ -224,7 +249,10 @@ Item {
 
     Timer {
         id: popupTimer
-        onTriggered: root.popupNotification = null
+        onTriggered: {
+            if (!popup.replying)
+                root.nextPopup();
+        }
     }
 
     Connections {
@@ -233,10 +261,20 @@ Item {
         function onReceived(notification) {
             if (Notifications.peace || root.controlCenterOpen)
                 return;
-            const critical = notification.urgency === NotificationUrgency.Critical;
-            popupTimer.interval = critical ? Theme.island.popupCriticalTimeout : Theme.island.popupTimeout;
-            root.popupNotification = notification;
-            popupTimer.restart();
+            root.popupQueue = [...root.popupQueue, notification];
+            if (root.popupQueue.length === 1)
+                root.startPopup();
+        }
+
+        // Drop the ones dismissed elsewhere (the control center, another monitor).
+        function onListChanged() {
+            const kept = root.popupQueue.filter(n => Notifications.list.includes(n));
+            if (kept.length === root.popupQueue.length)
+                return;
+            const headGone = kept[0] !== root.popupQueue[0];
+            root.popupQueue = kept;
+            if (headGone)
+                root.startPopup();
         }
     }
 
@@ -304,8 +342,9 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Theme.island.popupWidth
         notification: root.popupNotification
+        waiting: Math.max(0, root.popupQueue.length - 1)
         shown: root.mode === "notification"
-        onCloseRequested: root.popupNotification = null
+        onCloseRequested: root.nextPopup()
     }
 
     FlashContent {

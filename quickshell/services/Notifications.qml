@@ -38,6 +38,7 @@ Singleton {
         bodyMarkupSupported: false
         imageSupported: true
         actionsSupported: true
+        inlineReplySupported: true
         persistenceSupported: true
 
         onNotification: notification => {
