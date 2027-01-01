@@ -123,8 +123,8 @@ hl.config({
         -- Follows the Quickshell color theme (see the top of this section).
         col = borderColors,
 
-        -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-        resize_on_border = false,
+        -- Resize windows by clicking and dragging on borders and gaps
+        resize_on_border = true,
 
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
@@ -337,6 +337,16 @@ for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right",
                         left = "left", down = "down", up = "up", right = "right" }) do
     hl.bind(mainMod .. " + " .. key,   hl.dsp.focus({ direction = dir }))
     hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ direction = dir }))
+end
+
+-- Resize the active window with mainMod + ALT + hjkl or arrows, 40 px a step; hold to keep going.
+-- Right/l makes it wider, left/h narrower, down/j taller, up/k shorter.
+-- (mainMod + CTRL + L is the lock screen, so CTRL is not used here.)
+for key, step in pairs({ h = { -40, 0 }, j = { 0, 40 }, k = { 0, -40 }, l = { 40, 0 },
+                         left = { -40, 0 }, down = { 0, 40 }, up = { 0, -40 }, right = { 40, 0 } }) do
+    hl.bind(mainMod .. " + ALT + " .. key,
+            hl.dsp.window.resize({ x = step[1], y = step[2], relative = true }),
+            { repeating = true })
 end
 
 -- Switch workspaces with mainMod + [0-9]
