@@ -317,8 +317,6 @@ hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + T",      hl.dsp.exec_cmd(telegram))
 hl.bind(mainMod .. " + Space",  hl.dsp.exec_cmd(launcher))
-hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(launcher))
-hl.bind("ALT + D",              hl.dsp.exec_cmd(launcher))
 
 -- Windows
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
