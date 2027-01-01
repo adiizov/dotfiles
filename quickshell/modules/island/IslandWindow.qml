@@ -164,8 +164,8 @@ PanelWindow {
         RectangularShadow {
             anchors.fill: island
             radius: island.radius
-            blur: 18
-            offset.y: 3
+            blur: 20
+            offset.y: 4
             color: Theme.colors.shadow
         }
 

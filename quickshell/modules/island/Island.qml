@@ -344,8 +344,9 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: Theme.colors.island
-        borderWidth: (root.mode === "notification" && popup.critical) || (root.mode === "flash" && flash.critical) ? 1 : 0
-        borderColor: Theme.colors.critical
+        readonly property bool critical: (root.mode === "notification" && popup.critical) || (root.mode === "flash" && flash.critical)
+        borderWidth: 1
+        borderColor: critical ? Theme.colors.critical : Theme.colors.islandOutline
     }
 
     // Catches clicks on empty space to pin or unpin the expanded island.

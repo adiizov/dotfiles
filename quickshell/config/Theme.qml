@@ -23,7 +23,10 @@ Singleton {
         property color accent: scheme.accent
         property color accentText: scheme.accentText // text and icons drawn on top of accent
         property color critical: scheme.critical
-        readonly property color shadow: "#73000000"
+        readonly property color shadow: "#8c000000"
+        // A hairline around the island, so it stays visible on a dark wallpaper too
+        // (the island is always dark; the shadow only helps on light wallpapers).
+        readonly property color islandOutline: Qt.alpha(text, 0.14)
         // The mic-in-use mark, orange like the iPhone's. (Screen sharing uses `critical`.)
         readonly property color warning: "#ff9f0a"
 
