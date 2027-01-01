@@ -40,11 +40,24 @@ Variants {
         property WallpaperImage back: second
 
         function show(path: string) {
-            if (path === front.path)
+            if (path === "") {
+                if (front.path !== "") {
+                    fadeOut.fading = front;
+                    fadeOut.restart(); // no wallpaper: fade to the black underneath
+                }
                 return;
-            if (path === "")
-                fadeOut.restart(); // no wallpaper: fade to the black underneath
-            else
+            }
+            // A fade to black that is still going would blank the new picture at its end.
+            if (fadeOut.running) {
+                fadeOut.stop();
+                front.opacity = 1;
+            }
+            // Same for a fade-in: its end clears the back image, where this one loads.
+            if (fadeIn.running) {
+                fadeIn.stop();
+                front.opacity = 1;
+            }
+            if (path !== front.path)
                 back.path = path;
         }
 
@@ -103,12 +116,15 @@ Variants {
             onFinished: window.back.path = ""
         }
 
+        // Fades out the picture that was in front when it started, and clears that one
+        // (not whatever is in front by the end).
         MotionAnimation {
             id: fadeOut
-            target: window.front
+            property WallpaperImage fading
+            target: fading
             property: "opacity"
             to: 0
-            onFinished: window.front.path = ""
+            onFinished: fading.path = ""
         }
     }
 }

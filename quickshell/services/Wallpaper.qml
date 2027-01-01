@@ -21,8 +21,10 @@ Singleton {
     readonly property list<string> imageExtensions: ["jpg", "jpeg", "png", "webp"]
     readonly property list<string> videoExtensions: ["mov", "mp4", "webm", "mkv"]
 
-    // The chosen file, or "" for none (a plain black background).
-    readonly property string path: fileExists ? state.path : ""
+    // The chosen file, or "" for none (a plain black background). It switches only
+    // once the new file is known to exist, never passing through "" on the way:
+    // the background would start fading to black for that moment.
+    readonly property string path: checkedPath
     readonly property bool isVideo: isVideoFile(path)
     // A picture of the wallpaper: the image itself, or a video's frame once it is ready.
     readonly property string stillPath: isVideo ? (framePaths[path] ?? "") : path
@@ -31,7 +33,8 @@ Singleton {
 
     // Paths of video frames that exist in the cache, by video path.
     property var framePaths: ({})
-    property bool fileExists: false
+    // The saved path, once `test -e` has found it; "" if it is missing.
+    property string checkedPath: ""
     property bool mpvpaperInstalled: false
 
     function set(newPath: string) {
@@ -111,21 +114,37 @@ Singleton {
         updatePlayer();
     }
 
-    // The saved file may have been deleted or renamed since.
+    // The saved file may have been deleted or renamed since. The check prints the
+    // path it looked at, so a late answer about an older choice is ignored.
     Process {
         id: existenceCheck
-        command: ["test", "-e", state.path]
-        running: state.path !== ""
-        onExited: code => root.fileExists = code === 0
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n");
+                if (lines[1] === state.path)
+                    root.checkedPath = lines[0] === "ok" ? lines[1] : "";
+            }
+        }
+    }
+
+    function checkExists() {
+        if (state.path === "") {
+            checkedPath = "";
+            return;
+        }
+        existenceCheck.running = false;
+        existenceCheck.command = ["sh", "-c", 'if test -e "$1"; then echo ok; else echo missing; fi; printf %s "$1"', "sh", state.path];
+        existenceCheck.running = true;
     }
 
     Connections {
         target: state
         function onPathChanged() {
-            root.fileExists = false;
-            existenceCheck.running = state.path !== "";
+            root.checkExists();
         }
     }
+
+    Component.onCompleted: checkExists()
 
     Process {
         id: frameExtractor
