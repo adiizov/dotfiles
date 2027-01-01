@@ -75,6 +75,34 @@ Singleton {
         frameExtractor.running = true;
     }
 
+    // How many times each video's frame has failed. A video that is still being
+    // downloaded can't be read yet, so a failed one is tried again a few times,
+    // with growing pauses (5 s, 10 s, ...), before giving up.
+    property var frameFailures: ({})
+
+    function frameFailed(video: string) {
+        const failures = (frameFailures[video] ?? 0) + 1;
+        frameFailures = Object.assign({}, frameFailures, { [video]: failures });
+        if (failures > 6) {
+            console.warn(`Wallpaper: couldn't take a frame out of ${video}`);
+            return;
+        }
+        const timer = frameRetry.createObject(root, { interval: 5000 * failures, video });
+        timer.start();
+    }
+
+    Component {
+        id: frameRetry
+
+        Timer {
+            property string video
+            onTriggered: {
+                root.requestFrame(video);
+                destroy();
+            }
+        }
+    }
+
     // isVideo may not have caught up with path yet inside these handlers, so they
     // ask isVideoFile(path) directly.
     onPathChanged: {
@@ -107,9 +135,9 @@ Singleton {
         onExited: code => {
             if (code === 0)
                 root.framePaths = Object.assign({}, root.framePaths, { [video]: root.framePath(video) });
-            else
-                console.warn(`Wallpaper: couldn't take a frame out of ${video}`);
             root.frameQueue = root.frameQueue.filter(item => item !== video);
+            if (code !== 0)
+                root.frameFailed(video);
             root.extractNextFrame();
         }
     }

@@ -36,9 +36,9 @@ MouseArea {
             radius: Theme.picker.tileRadius
             color: Theme.colors.surface
 
-            Image {
+            FileImage {
                 anchors.fill: parent
-                source: root.picture === "" ? "" : "file://" + root.picture.split("/").map(encodeURIComponent).join("/")
+                path: root.picture
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 // Small decode: a tile is tiny, the files are screen-sized.

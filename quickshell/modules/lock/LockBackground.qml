@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import qs.components
 import qs.config
 import qs.services
 
@@ -10,11 +11,11 @@ import qs.services
 Rectangle {
     color: Theme.colors.island
 
-    Image {
+    FileImage {
         id: picture
         anchors.fill: parent
         visible: false // drawn through the blur below
-        source: Wallpaper.stillPath === "" ? "" : "file://" + Wallpaper.stillPath.split("/").map(encodeURIComponent).join("/")
+        path: Wallpaper.stillPath
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         // Blurred anyway, so a half-size decode is plenty and quicker.
